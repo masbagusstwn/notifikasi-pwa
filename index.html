@@ -5,7 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aplikasi Notifikasi PWA</title>
 <meta name="description" content="Notifikasi Mas — daftar tugas terjadwal dan laporan error dalam satu aplikasi, dengan push notification.">
-<meta name="theme-color" content="#0b3b38">
+<meta name="theme-color" id="meta-theme" content="#ffffff">
+<script>
+/* Tema dipasang sebelum halaman digambar supaya tidak berkedip. */
+(function () {
+  var pilihan = 'sistem';
+  try { pilihan = localStorage.getItem('notif_theme') || 'sistem'; } catch (e) {}
+  var gelap = pilihan === 'gelap' ||
+    (pilihan === 'sistem' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', gelap ? 'gelap' : 'terang');
+  document.documentElement.setAttribute('data-theme-pilihan', pilihan);
+})();
+</script>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -14,26 +25,46 @@
 <meta name="apple-mobile-web-app-title" content="Notifikasi">
 <style>
   :root{
-    --bg:#07211f; --bg2:#0b3b38; --card:#0e2e2b; --card2:#123a36;
-    --teal:#14b8a6; --teal2:#2dd4bf; --text:#e6fff9; --muted:#9fc9c2;
-    --line:#1d4f4a; --red:#f87171; --amber:#fbbf24; --green:#34d399;
+    --bg:#f4f6f8; --card:#ffffff; --card2:#eef2f5;
+    --text:#111827; --muted:#5b6b7a; --line:#d8e0e7;
+    --blue:#2563eb; --blue-text:#ffffff;
+    --green:#16a34a; --amber:#d97706; --red:#dc2626; --sky:#0284c7;
+    --input:#ffffff; --tabbg:rgba(255,255,255,.96);
+    --shadow:0 1px 3px rgba(17,24,39,.08);
     --radius:16px;
+  }
+  html[data-theme="gelap"]{
+    --bg:#000000; --card:#14181d; --card2:#1d232a;
+    --text:#f3f6f9; --muted:#a7b3bf; --line:#2a333d;
+    --blue:#3b82f6; --green:#22c55e; --amber:#f59e0b; --red:#ef4444; --sky:#38bdf8;
+    --input:#0d1117; --tabbg:rgba(10,13,16,.96);
+    --shadow:0 1px 3px rgba(0,0,0,.5);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
     margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    background:linear-gradient(180deg,var(--bg2) 0,var(--bg) 220px);
-    color:var(--text); min-height:100vh;
+    background:var(--bg); color:var(--text); min-height:100vh;
     padding-bottom:calc(84px + env(safe-area-inset-bottom));
+    transition:background .2s ease,color .2s ease;
   }
   header{max-width:760px;margin:0 auto;padding:22px 16px 8px}
+  .header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
   header h1{margin:0;font-size:1.55rem;letter-spacing:.2px}
   header p{margin:6px 0 0;color:var(--muted);font-size:.95rem;line-height:1.45}
+  .tema-pilih{
+    display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);
+    border-radius:999px;padding:4px;
+  }
+  .tema-pilih button{
+    border:0;background:transparent;color:var(--muted);border-radius:999px;
+    padding:7px 12px;font-size:.88rem;font-weight:700;cursor:pointer;
+  }
+  .tema-pilih button.active{background:var(--blue);color:var(--blue-text)}
   main{max-width:760px;margin:0 auto;padding:12px 16px 24px}
   .tabs{
     position:fixed;left:0;right:0;bottom:0;z-index:20;
-    background:rgba(7,33,31,.96);border-top:1px solid var(--line);
+    background:var(--tabbg);border-top:1px solid var(--line);
     padding:8px 12px calc(8px + env(safe-area-inset-bottom));
     display:flex;gap:8px;justify-content:center;backdrop-filter:blur(8px);
   }
@@ -42,14 +73,14 @@
     border:1px solid var(--line);background:var(--card);color:var(--muted);
     font-size:1rem;font-weight:600;
   }
-  .tabs button.active{background:var(--teal);border-color:var(--teal);color:#04211d}
+  .tabs button.active{background:var(--blue);border-color:var(--blue);color:var(--blue-text)}
   .panel{display:none}
   .panel.active{display:block}
   .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 14px}
   .bar h2{margin:0;font-size:1.2rem}
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    padding:14px 16px;margin:0 0 12px;
+    padding:14px 16px;margin:0 0 12px;box-shadow:var(--shadow);
   }
   .card h3{margin:0 0 6px;font-size:1.05rem;line-height:1.35;word-break:break-word}
   .card p{margin:4px 0;color:var(--muted);line-height:1.5;word-break:break-word;white-space:pre-wrap}
@@ -58,54 +89,145 @@
     font-size:.8rem;padding:4px 10px;border-radius:999px;
     background:var(--card2);border:1px solid var(--line);color:var(--muted);
   }
-  .chip.aktif{color:#04211d;background:var(--teal2);border-color:var(--teal2);font-weight:700}
-  .chip.nonaktif{color:var(--amber);border-color:var(--amber)}
-  .badge-baru{color:#450a0a;background:var(--red);border-color:var(--red);font-weight:700}
-  .badge-dibaca{color:#451a03;background:var(--amber);border-color:var(--amber);font-weight:700}
-  .badge-selesai{color:#04211d;background:var(--green);border-color:var(--green);font-weight:700}
+  .chip.aktif{color:#ffffff;background:var(--green);border-color:var(--green);font-weight:700}
+  .chip.nonaktif{color:#ffffff;background:var(--amber);border-color:var(--amber);font-weight:700}
+  .chip.status-menunggu{color:#ffffff;background:var(--amber);border-color:var(--amber);font-weight:700}
+  .chip.status-terkirim{color:#ffffff;background:var(--blue);border-color:var(--blue);font-weight:700}
+  .chip.status-nonaktif{color:var(--muted)}
+  .chip.status-gagal{color:#ffffff;background:var(--red);border-color:var(--red);font-weight:700}
+  .badge-baru{color:#ffffff;background:var(--red);border-color:var(--red);font-weight:700}
+  .badge-dibaca{color:#ffffff;background:var(--amber);border-color:var(--amber);font-weight:700}
+  .badge-selesai{color:#ffffff;background:var(--green);border-color:var(--green);font-weight:700}
   .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   button,.btn{
     font:inherit;cursor:pointer;border-radius:12px;padding:10px 14px;
     border:1px solid var(--line);background:var(--card2);color:var(--text);
     text-decoration:none;display:inline-block;font-weight:600;font-size:.95rem;
   }
-  button.primary{background:var(--teal);border-color:var(--teal);color:#04211d}
-  button.danger{color:var(--red);border-color:#7f1d1d;background:#2a1215}
+  button.primary,.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--blue-text)}
+  .card.error-baru{border-left:5px solid var(--red)}
+  .card.error-dibaca{border-left:5px solid var(--amber)}
+  .card.error-selesai{border-left:5px solid var(--green)}
+  .chip.jumlah{color:#ffffff;background:var(--amber);border-color:var(--amber);font-weight:700}
+  button.success{background:var(--green);border-color:var(--green);color:#ffffff}
+  button.warning{background:var(--amber);border-color:var(--amber);color:#ffffff}
+  button.info{background:var(--sky);border-color:var(--sky);color:#ffffff}
+  button.danger{background:var(--red);border-color:var(--red);color:#ffffff}
   button:disabled{opacity:.55;cursor:wait}
   .empty,.notice{
     border:1px dashed var(--line);border-radius:var(--radius);padding:20px 16px;
-    color:var(--muted);text-align:center;line-height:1.55;background:rgba(14,46,43,.5);
+    color:var(--muted);text-align:center;line-height:1.55;background:var(--card);
   }
-  .notice.error{border-color:#7f1d1d;color:#fecaca;background:#2a1215}
+  .notice.error{border-color:var(--red);color:var(--red)}
   form.card label{display:block;margin:12px 0 6px;font-weight:600;font-size:.95rem}
   form.card label:first-of-type{margin-top:2px}
   input,textarea,select{
-    width:100%;font:inherit;color:var(--text);background:#082623;
+    width:100%;font:inherit;color:var(--text);background:var(--input);
     border:1px solid var(--line);border-radius:12px;padding:11px 12px;
   }
-  input:focus,textarea:focus,select:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--blue);border-color:var(--blue)}
   textarea{min-height:74px;resize:vertical}
   .check{display:flex;align-items:center;gap:10px;margin:14px 0}
-  .check input{width:auto;transform:scale(1.25)}
+  .check input{width:auto;transform:scale(1.25);accent-color:var(--blue)}
   .check label{margin:0}
   .hint{color:var(--muted);font-size:.88rem;line-height:1.5}
   .statusline{margin:10px 0;line-height:1.55}
   #toast{
     position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));
     max-width:728px;margin:0 auto;z-index:30;display:none;
-    background:#04211d;border:1px solid var(--teal);color:var(--text);
-    border-radius:14px;padding:13px 16px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.45);
+    background:var(--card);border:1px solid var(--blue);color:var(--text);
+    border-radius:14px;padding:13px 16px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.25);
   }
   #toast.show{display:block}
-  #toast.error{border-color:var(--red);background:#2a1215}
+  #toast.error{border-color:var(--red);color:var(--red)}
+  /* Popup loading: tampil saat data dimuat/dimuat ulang */
+  #loading{
+    position:fixed;inset:0;z-index:40;display:none;
+    align-items:center;justify-content:center;padding:20px;
+    background:rgba(0,0,0,.35);backdrop-filter:blur(3px);
+  }
+  #loading.show{display:flex}
+  .loading-card{
+    background:var(--card);color:var(--text);border:1px solid var(--line);
+    border-radius:20px;padding:26px 30px;text-align:center;
+    box-shadow:0 18px 50px rgba(0,0,0,.35);min-width:230px;
+  }
+  .loading-bell{font-size:2.4rem;line-height:1;animation:goyang 1s ease-in-out infinite}
+  @keyframes goyang{
+    0%,100%{transform:rotate(0)} 20%{transform:rotate(14deg)}
+    40%{transform:rotate(-12deg)} 60%{transform:rotate(8deg)} 80%{transform:rotate(-6deg)}
+  }
+  .loading-ring{
+    width:38px;height:38px;margin:14px auto 12px;border-radius:50%;
+    border:4px solid var(--card2);border-top-color:var(--blue);
+    animation:putar .8s linear infinite;
+  }
+  @keyframes putar{to{transform:rotate(360deg)}}
+  .loading-card p{margin:0;color:var(--muted);font-weight:600}
+  /* Kerangka kartu saat muatan pertama, supaya tidak ada kotak kosong bertumpuk */
+  .skeleton{pointer-events:none}
+  .skeleton .garis{
+    height:14px;border-radius:999px;margin:10px 0;
+    background:linear-gradient(90deg,var(--card2) 25%,var(--line) 50%,var(--card2) 75%);
+    background-size:200% 100%;animation:kilau 1.2s linear infinite;
+  }
+  .skeleton .garis.pendek{width:45%}
+  .skeleton .garis.sedang{width:70%}
+  @keyframes kilau{to{background-position:-200% 0}}
   details.card summary{cursor:pointer;font-weight:700;font-size:1.05rem}
   details.card form{margin-top:6px}
+  #box-tambah-tugas summary{
+    background:var(--blue);color:var(--blue-text);border-radius:12px;
+    padding:12px 14px;list-style:none;
+  }
+  #box-tambah-tugas summary::-webkit-details-marker{display:none}
+  /* Pemilih jadwal buatan sendiri */
+  .cepat{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+  .cepat button{padding:8px 12px;border-radius:999px;font-size:.9rem}
+  #t-jadwal-tampil{width:100%;text-align:left;background:var(--input)}
+  #jadwal-modal{
+    position:fixed;inset:0;z-index:45;display:none;align-items:center;
+    justify-content:center;padding:16px;background:rgba(0,0,0,.4);
+    backdrop-filter:blur(3px);
+  }
+  #jadwal-modal.show{display:flex}
+  .jadwal-card{
+    background:var(--card);color:var(--text);border:1px solid var(--line);
+    border-radius:20px;padding:18px;width:100%;max-width:380px;
+    box-shadow:0 18px 50px rgba(0,0,0,.35);max-height:92vh;overflow:auto;
+  }
+  .jadwal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .jadwal-head h3{margin:0;font-size:1.05rem}
+  .jadwal-head button{padding:8px 12px}
+  .kalender{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
+  .kalender .nama-hari{
+    text-align:center;font-size:.78rem;font-weight:700;color:var(--muted);padding:4px 0;
+  }
+  .kalender button{
+    padding:9px 0;border-radius:10px;background:transparent;border:1px solid transparent;
+    color:var(--text);font-weight:600;
+  }
+  .kalender button.luar{color:var(--muted);opacity:.45}
+  .kalender button.hari-ini{border-color:var(--blue);color:var(--blue)}
+  .kalender button.dipilih{background:var(--blue);border-color:var(--blue);color:#ffffff}
+  .jam-baris{display:flex;align-items:center;gap:10px;margin-top:16px}
+  .jam-baris label{font-weight:700}
+  .jam-baris select{width:auto;flex:1;text-align:center;font-size:1.05rem}
+  .jadwal-aksi{display:flex;gap:8px;margin-top:18px}
+  .jadwal-aksi button{flex:1}
   @media (min-width:640px){ header h1{font-size:1.9rem} }
 </style>
 </head>
 <body>
 <header>
-  <h1>🔔 Notifikasi Mas</h1>
+  <div class="header-top">
+    <h1>🔔 Notifikasi Mas</h1>
+    <div class="tema-pilih" role="group" aria-label="Pilihan tema">
+      <button type="button" data-tema="terang">☀️ Terang</button>
+      <button type="button" data-tema="gelap">🌙 Gelap</button>
+      <button type="button" data-tema="sistem">🖥️ Sistem</button>
+    </div>
+  </div>
   <p>Tugas terjadwal dan laporan error dalam satu tempat. Kalau ada yang jatuh tempo atau error baru, notifikasinya datang ke perangkat ini.</p>
 </header>
 
@@ -125,8 +247,14 @@
         <input id="t-judul" required maxlength="120" placeholder="Mis. Cek laporan pagi">
         <label for="t-keterangan">Keterangan</label>
         <textarea id="t-keterangan" maxlength="500" placeholder="Isi notifikasi yang akan dikirim (boleh kosong)"></textarea>
-        <label for="t-jadwal">Jadwal *</label>
-        <input id="t-jadwal" type="datetime-local" required>
+        <label>Jadwal *</label>
+        <div class="cepat">
+          <button type="button" class="info" data-cepat="5">+5 menit</button>
+          <button type="button" class="info" data-cepat="60">+1 jam</button>
+          <button type="button" class="info" data-cepat="besok">Besok 08.00</button>
+        </div>
+        <button type="button" id="t-jadwal-tampil">🗓️ Pilih tanggal &amp; jam…</button>
+        <input id="t-jadwal" type="hidden">
         <label for="t-pengulangan">Pengulangan</label>
         <select id="t-pengulangan">
           <option value="sekali">Sekali saja</option>
@@ -136,8 +264,11 @@
         </select>
         <label for="t-link">Link tujuan (boleh kosong)</label>
         <input id="t-link" type="url" placeholder="https://…">
-        <label for="t-perangkat">Perangkat tujuan (boleh kosong = semua)</label>
-        <input id="t-perangkat" maxlength="60" placeholder="Mis. iPhone">
+        <label for="t-perangkat">Perangkat tujuan</label>
+        <select id="t-perangkat">
+          <option value="">📱 Semua Perangkat</option>
+        </select>
+        <p class="hint">Perangkat yang sudah mengaktifkan notifikasi tercatat otomatis dan muncul di daftar ini.</p>
         <div class="check">
           <input id="t-aktif" type="checkbox" checked>
           <label for="t-aktif">Aktif</label>
@@ -177,15 +308,23 @@
       <p class="statusline" id="status-notifikasi">Memeriksa status perangkat…</p>
       <div class="actions">
         <button type="button" class="primary" id="btn-aktifkan">Aktifkan notifikasi</button>
-        <button type="button" id="btn-matikan">Matikan notifikasi</button>
-        <button type="button" id="btn-tes">Kirim tes</button>
+        <button type="button" class="warning" id="btn-matikan">Matikan notifikasi</button>
+        <button type="button" class="info" id="btn-tes">Kirim tes</button>
       </div>
       <p class="hint" id="hint-install" hidden>Di iPhone, tambahkan dulu aplikasi ini ke Layar Utama (tombol Bagikan → Tambah ke Layar Utama), lalu buka dari ikonnya supaya notifikasi bisa aktif.</p>
     </div>
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Aplikasi Notifikasi PWA versi awal. Data tugas dan error tersimpan di spreadsheet, dikirim lewat Worker notifikasi-push.</p>
+      <p>Aplikasi Notifikasi Mas, Versi 02. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <details>
+        <summary>Riwayat versi</summary>
+        <p><strong>Versi 02</strong> — 22 Desember 2026, 12.10 WIB<br>
+        Tema terang/gelap, tombol berwarna, popup loading, pemilih jadwal
+        sendiri, dropdown perangkat terdaftar, dan kartu error lebih rapi.</p>
+        <p><strong>Versi 01</strong> — 22 Desember 2026, 11.35 WIB<br>
+        Rilis awal: daftar tugas terjadwal, daftar laporan error, dan notifikasi push ke perangkat terdaftar.</p>
+      </details>
     </div>
   </section>
 </main>
@@ -198,10 +337,40 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 
+<div id="jadwal-modal" role="dialog" aria-modal="true" aria-label="Pilih jadwal">
+  <div class="jadwal-card">
+    <div class="jadwal-head">
+      <button type="button" id="jadwal-prev" aria-label="Bulan sebelumnya">‹</button>
+      <h3 id="jadwal-bulan">—</h3>
+      <button type="button" id="jadwal-next" aria-label="Bulan berikutnya">›</button>
+    </div>
+    <div class="kalender" id="jadwal-kalender"></div>
+    <div class="jam-baris">
+      <label for="jadwal-jam">Jam</label>
+      <select id="jadwal-jam" aria-label="Jam"></select>
+      <strong>:</strong>
+      <select id="jadwal-menit" aria-label="Menit"></select>
+    </div>
+    <p class="hint">Pilih tanggal, lalu jam dan menit. Popup menutup sendiri setelah menit dipilih.</p>
+    <div class="jadwal-aksi">
+      <button type="button" id="jadwal-batal">Batal</button>
+      <button type="button" class="primary" id="jadwal-pakai">Pakai jadwal ini</button>
+    </div>
+  </div>
+</div>
+
+<div id="loading" role="alert" aria-live="polite" aria-label="Sedang memuat data">
+  <div class="loading-card">
+    <div class="loading-bell">🔔</div>
+    <div class="loading-ring"></div>
+    <p id="loading-text">Memuat data…</p>
+  </div>
+</div>
+
 <script>
 'use strict';
 var WORKER = 'https://notifikasi-push.mas-bagusstwn.workers.dev';
-var data = { tugas: [], error: [] };
+var data = { tugas: [], error: [], perangkat: [] };
 var toastTimer = null;
 
 function $(id) { return document.getElementById(id); }
@@ -220,6 +389,30 @@ function toast(pesan, isError) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { el.className = ''; }, isError ? 7000 : 4000);
 }
+
+/* ---------- Tema terang / gelap / sistem ---------- */
+function terapkanTema(pilihan) {
+  if (['terang', 'gelap', 'sistem'].indexOf(pilihan) < 0) pilihan = 'sistem';
+  try { localStorage.setItem('notif_theme', pilihan); } catch (e) {}
+  var gelap = pilihan === 'gelap' ||
+    (pilihan === 'sistem' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme', gelap ? 'gelap' : 'terang');
+  document.documentElement.setAttribute('data-theme-pilihan', pilihan);
+  var meta = $('meta-theme');
+  if (meta) meta.setAttribute('content', gelap ? '#000000' : '#ffffff');
+  document.querySelectorAll('[data-tema]').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-tema') === pilihan);
+  });
+}
+document.querySelectorAll('[data-tema]').forEach(function (b) {
+  b.addEventListener('click', function () { terapkanTema(b.getAttribute('data-tema')); });
+});
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+  if (document.documentElement.getAttribute('data-theme-pilihan') === 'sistem') {
+    terapkanTema('sistem');
+  }
+});
+terapkanTema(document.documentElement.getAttribute('data-theme-pilihan') || 'sistem');
 
 /* ---------- Tab & hash ---------- */
 var TABS = ['tugas', 'error', 'pengaturan'];
@@ -283,17 +476,49 @@ function ajakanPengaturan() {
     '<button type="button" class="primary" data-ke-pengaturan>Ke Pengaturan</button></div>';
 }
 
-function muatData() {
+var sedangMemuat = false;
+var terakhirMuat = 0;
+function tampilLoading(teks) {
+  $('loading-text').textContent = teks || 'Memuat data…';
+  $('loading').classList.add('show');
+}
+function sembunyiLoading() { $('loading').classList.remove('show'); }
+function kerangkaKartu() {
+  return '<article class="card skeleton" aria-hidden="true">' +
+    '<div class="garis sedang"></div><div class="garis"></div>' +
+    '<div class="garis pendek"></div></article>' +
+    '<article class="card skeleton" aria-hidden="true">' +
+    '<div class="garis sedang"></div><div class="garis"></div>' +
+    '<div class="garis pendek"></div></article>';
+}
+
+function muatData(diam) {
+  diam = diam === true; // muat otomatis tanpa popup loading
   if (!kunci()) {
     $('list-tugas').innerHTML = ajakanPengaturan();
     $('list-error').innerHTML = ajakanPengaturan();
     return Promise.resolve();
   }
-  $('list-tugas').innerHTML = '<div class="empty">Memuat daftar tugas…</div>';
-  $('list-error').innerHTML = '<div class="empty">Memuat daftar error…</div>';
+  if (sedangMemuat) return Promise.resolve();
+  sedangMemuat = true;
+  // Muatan pertama: kerangka kartu. Muat ulang: daftar lama tetap terlihat
+  // di belakang popup, tidak diganti kotak kosong yang bertumpuk.
+  if (!data.tugas.length && !$('list-tugas').children.length) {
+    $('list-tugas').innerHTML = kerangkaKartu();
+  }
+  if (!data.error.length && !$('list-error').children.length) {
+    $('list-error').innerHTML = kerangkaKartu();
+  }
+  if (!diam) {
+    tampilLoading('Memuat tugas dan error…');
+    $('btn-muat-tugas').disabled = true;
+    $('btn-muat-error').disabled = true;
+  }
   return api({ aksi: 'data' }).then(function (json) {
     data.tugas = Array.isArray(json.tugas) ? json.tugas : [];
     data.error = Array.isArray(json.error) ? json.error : [];
+    data.perangkat = Array.isArray(json.perangkat) ? json.perangkat : [];
+    renderPilihanPerangkat();
     renderTugas();
     renderError();
   }).catch(function (err) {
@@ -301,7 +526,33 @@ function muatData() {
       '<br>Periksa kunci akses di Pengaturan, lalu muat ulang.</div>';
     $('list-tugas').innerHTML = html;
     $('list-error').innerHTML = html;
+  }).then(function () {
+    sedangMemuat = false;
+    terakhirMuat = Date.now();
+    sembunyiLoading();
+    $('btn-muat-tugas').disabled = false;
+    $('btn-muat-error').disabled = false;
   });
+}
+
+/* ---------- Daftar perangkat terdaftar ---------- */
+function renderPilihanPerangkat() {
+  var select = $('t-perangkat');
+  var terpilih = select.value;
+  var html = '<option value="">📱 Semua Perangkat</option>';
+  data.perangkat.forEach(function (d) {
+    if (d && d.nama) {
+      html += '<option value="' + esc(d.nama) + '">📱 ' + esc(d.nama) + '</option>';
+    }
+  });
+  select.innerHTML = html;
+  select.value = terpilih;
+  if (select.value !== terpilih) select.value = '';
+}
+function catatPerangkatSaya(status) {
+  if (!kunci() || !namaPerangkat()) return Promise.resolve();
+  return api({ aksi: 'perangkat_catat', nama: namaPerangkat(), status: status })
+    .catch(function () { /* pencatatan gagal tidak mengganggu notifikasi */ });
 }
 
 /* ---------- Render Tugas ---------- */
@@ -324,11 +575,11 @@ function renderTugas() {
       '<span class="chip ' + (aktif ? 'aktif' : 'nonaktif') + '">' + (aktif ? 'Aktif' : 'Nonaktif') + '</span>' +
       '<span class="chip">🔁 ' + esc(t.pengulangan || 'sekali') + '</span>' +
       (t.perangkat ? '<span class="chip">📱 ' + esc(t.perangkat) + '</span>' : '<span class="chip">📱 Semua perangkat</span>') +
-      (t.status ? '<span class="chip">Status: ' + esc(t.status) + '</span>' : '') +
+      (t.status ? '<span class="chip status-' + esc(String(t.status).toLowerCase()) + '">Status: ' + esc(t.status) + '</span>' : '') +
       (t.terakhir_terkirim ? '<span class="chip">Terakhir terkirim: ' + esc(formatWaktu(t.terakhir_terkirim)) + '</span>' : '') +
       '</div><div class="actions">';
     if (t.link) html += '<a class="btn" href="' + esc(t.link) + '" target="_blank" rel="noopener">Buka link</a>';
-    html += '<button type="button" data-aksi-tugas="toggle" data-id="' + esc(t.id) + '" data-aktif="' + (aktif ? '1' : '0') + '">' +
+    html += '<button type="button" class="' + (aktif ? 'warning' : 'success') + '" data-aksi-tugas="toggle" data-id="' + esc(t.id) + '" data-aktif="' + (aktif ? '1' : '0') + '">' +
       (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
       '<button type="button" class="danger" data-aksi-tugas="hapus" data-id="' + esc(t.id) + '">Hapus</button>' +
       '</div></article>';
@@ -345,20 +596,22 @@ function renderError() {
   }
   $('list-error').innerHTML = list.map(function (e) {
     var status = String(e.status || 'baru').toLowerCase();
-    var html = '<article class="card"><h3>' + esc(e.sumber || 'Error') +
+    var labelStatus = { baru: '🔴 Baru', dibaca: '🟡 Dibaca', selesai: '🟢 Selesai' }[status] || status;
+    var html = '<article class="card error-' + esc(status) + '"><h3>' + esc(e.sumber || 'Error') +
       (e.kode ? ' · ' + esc(e.kode) : '') + '</h3>';
     if (e.pesan) html += '<p>' + esc(e.pesan) + '</p>';
     if (e.detail) html += '<p>' + esc(e.detail) + '</p>';
     html += '<p>🕐 ' + esc(formatWaktu(e.waktu)) + '</p>';
-    html += '<div class="meta"><span class="chip badge-' + esc(status) + '">' + esc(status) + '</span>';
-    if (Number(e.jumlah) > 1) html += '<span class="chip">Terjadi ' + esc(e.jumlah) + '×</span>';
+    html += '<div class="meta"><span class="chip badge-' + esc(status) + '">' + esc(labelStatus) + '</span>';
+    if (Number(e.jumlah) > 1) html += '<span class="chip jumlah">Terjadi ' + esc(e.jumlah) + '×</span>';
+    if (e.terakhir_push) html += '<span class="chip">Terakhir push: ' + esc(formatWaktu(e.terakhir_push)) + '</span>';
     html += '</div><div class="actions">';
-    if (e.link) html += '<a class="btn" href="' + esc(e.link) + '" target="_blank" rel="noopener">Buka link</a>';
+    if (e.link) html += '<a class="btn primary" href="' + esc(e.link) + '" target="_blank" rel="noopener">Buka link</a>';
     if (status === 'baru') {
-      html += '<button type="button" data-aksi-error="dibaca" data-id="' + esc(e.id) + '">Tandai dibaca</button>';
+      html += '<button type="button" class="warning" data-aksi-error="dibaca" data-id="' + esc(e.id) + '">Tandai dibaca</button>';
     }
     if (status !== 'selesai') {
-      html += '<button type="button" class="primary" data-aksi-error="selesai" data-id="' + esc(e.id) + '">Selesai</button>';
+      html += '<button type="button" class="success" data-aksi-error="selesai" data-id="' + esc(e.id) + '">Selesai</button>';
     }
     html += '</div></article>';
     return html;
@@ -402,6 +655,114 @@ document.addEventListener('click', function (ev) {
 $('btn-muat-tugas').addEventListener('click', muatData);
 $('btn-muat-error').addEventListener('click', muatData);
 
+/* ---------- Pemilih jadwal buatan sendiri ---------- */
+var jadwalDipilih = null;   // Date yang sedang dipilih di popup
+var bulanTampil = null;     // Date tanggal 1 bulan yang ditampilkan
+function duaDigit(n) { return (n < 10 ? '0' : '') + n; }
+function nilaiJadwal(d) {
+  return d.getFullYear() + '-' + duaDigit(d.getMonth() + 1) + '-' + duaDigit(d.getDate()) +
+    'T' + duaDigit(d.getHours()) + ':' + duaDigit(d.getMinutes());
+}
+function tampilJadwalTerpilih() {
+  var v = $('t-jadwal').value;
+  $('t-jadwal-tampil').textContent = v
+    ? '🗓️ ' + formatWaktu(v.replace('T', ' '))
+    : '🗓️ Pilih tanggal & jam…';
+}
+function pasangJadwal(d) {
+  $('t-jadwal').value = nilaiJadwal(d);
+  tampilJadwalTerpilih();
+}
+function renderKalender() {
+  var namaBulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli',
+    'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  $('jadwal-bulan').textContent = namaBulan[bulanTampil.getMonth()] + ' ' + bulanTampil.getFullYear();
+  var html = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(function (h) {
+    return '<div class="nama-hari">' + h + '</div>';
+  }).join('');
+  var pertama = new Date(bulanTampil.getFullYear(), bulanTampil.getMonth(), 1);
+  var geser = (pertama.getDay() + 6) % 7; // Senin = 0
+  var mulai = new Date(pertama.getFullYear(), pertama.getMonth(), 1 - geser);
+  var hariIni = new Date(); hariIni.setHours(0, 0, 0, 0);
+  for (var i = 0; i < 42; i++) {
+    var d = new Date(mulai.getFullYear(), mulai.getMonth(), mulai.getDate() + i);
+    var kelas = [];
+    if (d.getMonth() !== bulanTampil.getMonth()) kelas.push('luar');
+    if (d.getTime() === hariIni.getTime()) kelas.push('hari-ini');
+    if (jadwalDipilih && d.getFullYear() === jadwalDipilih.getFullYear() &&
+        d.getMonth() === jadwalDipilih.getMonth() && d.getDate() === jadwalDipilih.getDate()) {
+      kelas.push('dipilih');
+    }
+    html += '<button type="button" class="' + kelas.join(' ') + '" data-tanggal="' +
+      d.getFullYear() + '-' + duaDigit(d.getMonth() + 1) + '-' + duaDigit(d.getDate()) + '">' +
+      d.getDate() + '</button>';
+  }
+  $('jadwal-kalender').innerHTML = html;
+}
+function bukaPemilihJadwal() {
+  var awal = $('t-jadwal').value ? parseWaktu($('t-jadwal').value.replace('T', ' ')) : null;
+  jadwalDipilih = awal || new Date();
+  bulanTampil = new Date(jadwalDipilih.getFullYear(), jadwalDipilih.getMonth(), 1);
+  $('jadwal-jam').value = String(jadwalDipilih.getHours());
+  $('jadwal-menit').value = String(jadwalDipilih.getMinutes());
+  renderKalender();
+  $('jadwal-modal').classList.add('show');
+}
+function tutupPemilihJadwal() { $('jadwal-modal').classList.remove('show'); }
+function terapkanPilihanJadwal() {
+  if (!jadwalDipilih) return;
+  jadwalDipilih.setHours(Number($('jadwal-jam').value), Number($('jadwal-menit').value), 0, 0);
+  pasangJadwal(jadwalDipilih);
+  tutupPemilihJadwal();
+}
+(function siapkanPemilihJadwal() {
+  var jam = '', menit = '', i;
+  for (i = 0; i < 24; i++) jam += '<option value="' + i + '">' + duaDigit(i) + '</option>';
+  for (i = 0; i < 60; i++) menit += '<option value="' + i + '">' + duaDigit(i) + '</option>';
+  $('jadwal-jam').innerHTML = jam;
+  $('jadwal-menit').innerHTML = menit;
+})();
+$('t-jadwal-tampil').addEventListener('click', bukaPemilihJadwal);
+$('jadwal-batal').addEventListener('click', tutupPemilihJadwal);
+$('jadwal-pakai').addEventListener('click', terapkanPilihanJadwal);
+$('jadwal-modal').addEventListener('click', function (ev) {
+  if (ev.target === this) tutupPemilihJadwal();
+});
+$('jadwal-prev').addEventListener('click', function () {
+  bulanTampil = new Date(bulanTampil.getFullYear(), bulanTampil.getMonth() - 1, 1);
+  renderKalender();
+});
+$('jadwal-next').addEventListener('click', function () {
+  bulanTampil = new Date(bulanTampil.getFullYear(), bulanTampil.getMonth() + 1, 1);
+  renderKalender();
+});
+$('jadwal-kalender').addEventListener('click', function (ev) {
+  var btn = ev.target.closest('[data-tanggal]');
+  if (!btn) return;
+  var bagian = btn.getAttribute('data-tanggal').split('-');
+  if (!jadwalDipilih) jadwalDipilih = new Date();
+  jadwalDipilih.setFullYear(Number(bagian[0]), Number(bagian[1]) - 1, Number(bagian[2]));
+  bulanTampil = new Date(jadwalDipilih.getFullYear(), jadwalDipilih.getMonth(), 1);
+  renderKalender();
+});
+$('jadwal-menit').addEventListener('change', terapkanPilihanJadwal);
+document.querySelectorAll('[data-cepat]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var pilihan = b.getAttribute('data-cepat');
+    var d = new Date();
+    if (pilihan === 'besok') {
+      d.setDate(d.getDate() + 1);
+      d.setHours(8, 0, 0, 0);
+    } else {
+      d = new Date(d.getTime() + Number(pilihan) * 60000);
+      d.setSeconds(0, 0);
+    }
+    pasangJadwal(d);
+    toast('Jadwal diatur: ' + formatWaktu(nilaiJadwal(d).replace('T', ' ')) + '.');
+  });
+});
+tampilJadwalTerpilih();
+
 /* ---------- Tambah tugas ---------- */
 $('form-tugas').addEventListener('submit', function (ev) {
   ev.preventDefault();
@@ -422,6 +783,8 @@ $('form-tugas').addEventListener('submit', function (ev) {
   api({ aksi: 'tugas_tambah', tugas: tugas }).then(function () {
     toast('Tugas tersimpan. Notifikasinya akan dikirim sesuai jadwal.');
     $('form-tugas').reset();
+    $('t-jadwal').value = '';
+    tampilJadwalTerpilih();
     $('t-aktif').checked = true;
     $('box-tambah-tugas').open = false;
     return muatData();
@@ -498,6 +861,7 @@ function perbaruiStatusNotifikasi() {
   langgananSaatIni().then(function (sub) {
     var izin = Notification.permission;
     if (sub) {
+      catatPerangkatSaya('aktif');
       el.textContent = '✅ Notifikasi aktif untuk perangkat "' + (namaPerangkat() || '(belum diberi nama)') +
         '". Izin browser: ' + izin + '.';
     } else {
@@ -536,7 +900,10 @@ $('btn-aktifkan').addEventListener('click', function () {
   }).then(function (sub) {
     return workerPost('/subscribe', { sub: sub.toJSON(), label: namaPerangkat() });
   }).then(function () {
+    return catatPerangkatSaya('aktif');
+  }).then(function () {
     toast('Notifikasi aktif untuk perangkat "' + namaPerangkat() + '". 🎉');
+    muatData();
     perbaruiStatusNotifikasi();
   }).catch(function (err) {
     toast('Gagal mengaktifkan notifikasi: ' + err.message, true);
@@ -551,6 +918,7 @@ $('btn-matikan').addEventListener('click', function () {
   btn.disabled = true; btn.textContent = 'Mematikan…';
   langgananSaatIni().then(function (sub) {
     if (!sub) { toast('Notifikasi memang belum aktif di perangkat ini.'); return null; }
+    catatPerangkatSaya('nonaktif');
     return workerPost('/unsubscribe', { endpoint: sub.endpoint })
       .catch(function () { /* tetap lanjut melepas langganan lokal */ })
       .then(function () { return sub.unsubscribe(); })
@@ -578,6 +946,16 @@ $('btn-tes').addEventListener('click', function () {
     btn.disabled = false; btn.textContent = 'Kirim tes';
   });
 });
+
+/* ---------- Muat otomatis saat aplikasi dibuka kembali ---------- */
+function muatOtomatis() {
+  if (document.visibilityState !== 'visible') return;
+  if (!kunci() || sedangMemuat) return;
+  if (Date.now() - terakhirMuat < 15000) return; // jangan terlalu sering
+  muatData(true);
+}
+document.addEventListener('visibilitychange', muatOtomatis);
+window.addEventListener('focus', muatOtomatis);
 
 /* ---------- Mulai ---------- */
 isiFormPengaturan();

@@ -1,0 +1,41 @@
+# Changelog
+
+Semua perubahan penting pada Aplikasi Notifikasi PWA dicatat di file ini.
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
+
+## [Versi 02] — 22 Desember 2026, 12.10 WIB
+
+### Ditambahkan
+- Bagian Riwayat versi pada kartu Tentang di tab Pengaturan.
+- Pilihan tema Terang, Gelap, dan Sistem dengan latar putih atau hitam;
+  pilihan tema diingat pada masing-masing perangkat.
+- Pencatatan perangkat terdaftar pada sheet `notifikasi_perangkat` dan
+  pilihan Perangkat tujuan berupa dropdown berisi Semua Perangkat serta
+  perangkat yang aktif.
+- Pemilih jadwal buatan sendiri dengan tombol cepat +5 menit, +1 jam, dan
+  Besok 08.00; kalender popup menutup sendiri setelah menit dipilih.
+- Popup loading dengan lonceng bergoyang dan cincin berputar saat data
+  dimuat atau dimuat ulang, disertai kerangka kartu pada muatan pertama.
+- Petunjuk "Klik notifikasi untuk membuka link" yang otomatis ditambahkan
+  pada notifikasi tugas dan error yang memiliki link tujuan.
+- Perapihan kartu laporan error: garis aksen status, pil status berikon,
+  pil jumlah kejadian, dan pil waktu push terakhir.
+- Pemuatan data otomatis saat aplikasi dibuka kembali dari latar belakang.
+
+### Diubah
+- Tombol dan label status kini berwarna sesuai fungsinya: biru untuk aksi
+  utama, hijau untuk mengaktifkan dan menyelesaikan, kuning untuk
+  menonaktifkan dan menandai dibaca, merah untuk menghapus dan error baru.
+
+## [Versi 01] — 22 Desember 2026, 11.35 WIB
+
+### Ditambahkan
+- Rilis awal Aplikasi Notifikasi Mas sebagai PWA di GitHub Pages.
+- Daftar tugas terjadwal yang tersimpan di spreadsheet, dengan pengulangan
+  sekali, harian, mingguan, dan bulanan.
+- Daftar laporan error yang dicatat melalui URL, dengan peredam error
+  berulang dalam 10 menit.
+- Notifikasi Web Push ke perangkat terdaftar melalui Cloudflare Worker,
+  termasuk pengiriman ke perangkat tertentu berdasarkan nama.
+- Tab Pengaturan untuk kunci akses, nama perangkat, dan pengujian
+  notifikasi.
