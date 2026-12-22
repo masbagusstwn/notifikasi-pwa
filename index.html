@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aplikasi Notifikasi PWA</title>
+<meta name="description" content="Notifikasi Mas — daftar tugas terjadwal dan laporan error dalam satu aplikasi, dengan push notification.">
+<meta name="theme-color" content="#0b3b38">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Notifikasi">
+<style>
+  :root{
+    --bg:#07211f; --bg2:#0b3b38; --card:#0e2e2b; --card2:#123a36;
+    --teal:#14b8a6; --teal2:#2dd4bf; --text:#e6fff9; --muted:#9fc9c2;
+    --line:#1d4f4a; --red:#f87171; --amber:#fbbf24; --green:#34d399;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(180deg,var(--bg2) 0,var(--bg) 220px);
+    color:var(--text); min-height:100vh;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  }
+  header{max-width:760px;margin:0 auto;padding:22px 16px 8px}
+  header h1{margin:0;font-size:1.55rem;letter-spacing:.2px}
+  header p{margin:6px 0 0;color:var(--muted);font-size:.95rem;line-height:1.45}
+  main{max-width:760px;margin:0 auto;padding:12px 16px 24px}
+  .tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    background:rgba(7,33,31,.96);border-top:1px solid var(--line);
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    display:flex;gap:8px;justify-content:center;backdrop-filter:blur(8px);
+  }
+  .tabs button{
+    flex:1;max-width:240px;padding:12px 8px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--muted);
+    font-size:1rem;font-weight:600;
+  }
+  .tabs button.active{background:var(--teal);border-color:var(--teal);color:#04211d}
+  .panel{display:none}
+  .panel.active{display:block}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 14px}
+  .bar h2{margin:0;font-size:1.2rem}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;margin:0 0 12px;
+  }
+  .card h3{margin:0 0 6px;font-size:1.05rem;line-height:1.35;word-break:break-word}
+  .card p{margin:4px 0;color:var(--muted);line-height:1.5;word-break:break-word;white-space:pre-wrap}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{
+    font-size:.8rem;padding:4px 10px;border-radius:999px;
+    background:var(--card2);border:1px solid var(--line);color:var(--muted);
+  }
+  .chip.aktif{color:#04211d;background:var(--teal2);border-color:var(--teal2);font-weight:700}
+  .chip.nonaktif{color:var(--amber);border-color:var(--amber)}
+  .badge-baru{color:#450a0a;background:var(--red);border-color:var(--red);font-weight:700}
+  .badge-dibaca{color:#451a03;background:var(--amber);border-color:var(--amber);font-weight:700}
+  .badge-selesai{color:#04211d;background:var(--green);border-color:var(--green);font-weight:700}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button,.btn{
+    font:inherit;cursor:pointer;border-radius:12px;padding:10px 14px;
+    border:1px solid var(--line);background:var(--card2);color:var(--text);
+    text-decoration:none;display:inline-block;font-weight:600;font-size:.95rem;
+  }
+  button.primary{background:var(--teal);border-color:var(--teal);color:#04211d}
+  button.danger{color:var(--red);border-color:#7f1d1d;background:#2a1215}
+  button:disabled{opacity:.55;cursor:wait}
+  .empty,.notice{
+    border:1px dashed var(--line);border-radius:var(--radius);padding:20px 16px;
+    color:var(--muted);text-align:center;line-height:1.55;background:rgba(14,46,43,.5);
+  }
+  .notice.error{border-color:#7f1d1d;color:#fecaca;background:#2a1215}
+  form.card label{display:block;margin:12px 0 6px;font-weight:600;font-size:.95rem}
+  form.card label:first-of-type{margin-top:2px}
+  input,textarea,select{
+    width:100%;font:inherit;color:var(--text);background:#082623;
+    border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+  }
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--teal);border-color:var(--teal)}
+  textarea{min-height:74px;resize:vertical}
+  .check{display:flex;align-items:center;gap:10px;margin:14px 0}
+  .check input{width:auto;transform:scale(1.25)}
+  .check label{margin:0}
+  .hint{color:var(--muted);font-size:.88rem;line-height:1.5}
+  .statusline{margin:10px 0;line-height:1.55}
+  #toast{
+    position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));
+    max-width:728px;margin:0 auto;z-index:30;display:none;
+    background:#04211d;border:1px solid var(--teal);color:var(--text);
+    border-radius:14px;padding:13px 16px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  #toast.show{display:block}
+  #toast.error{border-color:var(--red);background:#2a1215}
+  details.card summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+  details.card form{margin-top:6px}
+  @media (min-width:640px){ header h1{font-size:1.9rem} }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔔 Notifikasi Mas</h1>
+  <p>Tugas terjadwal dan laporan error dalam satu tempat. Kalau ada yang jatuh tempo atau error baru, notifikasinya datang ke perangkat ini.</p>
+</header>
+
+<main>
+  <!-- ===== Tugas ===== -->
+  <section id="panel-tugas" class="panel" aria-label="Daftar tugas">
+    <div class="bar">
+      <h2>Tugas terjadwal</h2>
+      <button type="button" id="btn-muat-tugas">↻ Muat ulang</button>
+    </div>
+    <div id="list-tugas"></div>
+
+    <details class="card" id="box-tambah-tugas">
+      <summary>＋ Tambah tugas</summary>
+      <form id="form-tugas">
+        <label for="t-judul">Judul tugas *</label>
+        <input id="t-judul" required maxlength="120" placeholder="Mis. Cek laporan pagi">
+        <label for="t-keterangan">Keterangan</label>
+        <textarea id="t-keterangan" maxlength="500" placeholder="Isi notifikasi yang akan dikirim (boleh kosong)"></textarea>
+        <label for="t-jadwal">Jadwal *</label>
+        <input id="t-jadwal" type="datetime-local" required>
+        <label for="t-pengulangan">Pengulangan</label>
+        <select id="t-pengulangan">
+          <option value="sekali">Sekali saja</option>
+          <option value="harian">Harian</option>
+          <option value="mingguan">Mingguan</option>
+          <option value="bulanan">Bulanan</option>
+        </select>
+        <label for="t-link">Link tujuan (boleh kosong)</label>
+        <input id="t-link" type="url" placeholder="https://…">
+        <label for="t-perangkat">Perangkat tujuan (boleh kosong = semua)</label>
+        <input id="t-perangkat" maxlength="60" placeholder="Mis. iPhone">
+        <div class="check">
+          <input id="t-aktif" type="checkbox" checked>
+          <label for="t-aktif">Aktif</label>
+        </div>
+        <button type="submit" class="primary" id="btn-simpan-tugas">Simpan tugas</button>
+      </form>
+    </details>
+  </section>
+
+  <!-- ===== Error ===== -->
+  <section id="panel-error" class="panel" aria-label="Daftar error">
+    <div class="bar">
+      <h2>Laporan error</h2>
+      <button type="button" id="btn-muat-error">↻ Muat ulang</button>
+    </div>
+    <div id="list-error"></div>
+  </section>
+
+  <!-- ===== Pengaturan ===== -->
+  <section id="panel-pengaturan" class="panel" aria-label="Pengaturan">
+    <div class="bar"><h2>Pengaturan</h2></div>
+
+    <form class="card" id="form-pengaturan">
+      <label for="s-kunci">Kunci akses</label>
+      <input id="s-kunci" type="password" autocomplete="off" placeholder="Kunci akses aplikasi ini">
+      <p class="hint">Kunci yang sama dengan yang Mas pasang di Worker dan Apps Script. Disimpan hanya di perangkat ini.</p>
+      <label for="s-perangkat">Nama perangkat</label>
+      <input id="s-perangkat" maxlength="60" placeholder="Mis. iPhone / Laptop">
+      <p class="hint">Nama ini dipakai kalau tugas atau error hanya ditujukan ke perangkat tertentu.</p>
+      <div class="actions">
+        <button type="submit" class="primary">Simpan pengaturan</button>
+      </div>
+    </form>
+
+    <div class="card">
+      <h3>Notifikasi push</h3>
+      <p class="statusline" id="status-notifikasi">Memeriksa status perangkat…</p>
+      <div class="actions">
+        <button type="button" class="primary" id="btn-aktifkan">Aktifkan notifikasi</button>
+        <button type="button" id="btn-matikan">Matikan notifikasi</button>
+        <button type="button" id="btn-tes">Kirim tes</button>
+      </div>
+      <p class="hint" id="hint-install" hidden>Di iPhone, tambahkan dulu aplikasi ini ke Layar Utama (tombol Bagikan → Tambah ke Layar Utama), lalu buka dari ikonnya supaya notifikasi bisa aktif.</p>
+    </div>
+
+    <div class="card">
+      <h3>Tentang</h3>
+      <p>Aplikasi Notifikasi PWA versi awal. Data tugas dan error tersimpan di spreadsheet, dikirim lewat Worker notifikasi-push.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Tab utama">
+  <button type="button" data-tab="tugas">📋 Tugas</button>
+  <button type="button" data-tab="error">⚠️ Error</button>
+  <button type="button" data-tab="pengaturan">⚙️ Pengaturan</button>
+</nav>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+var WORKER = 'https://notifikasi-push.mas-bagusstwn.workers.dev';
+var data = { tugas: [], error: [] };
+var toastTimer = null;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function kunci() { return (localStorage.getItem('notif_access_key') || '').trim(); }
+function namaPerangkat() { return (localStorage.getItem('notif_device_name') || '').trim(); }
+
+function toast(pesan, isError) {
+  var el = $('toast');
+  el.textContent = pesan;
+  el.className = 'show' + (isError ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.className = ''; }, isError ? 7000 : 4000);
+}
+
+/* ---------- Tab & hash ---------- */
+var TABS = ['tugas', 'error', 'pengaturan'];
+function tampilTab(nama) {
+  if (TABS.indexOf(nama) < 0) nama = 'tugas';
+  TABS.forEach(function (t) {
+    $('panel-' + t).classList.toggle('active', t === nama);
+  });
+  document.querySelectorAll('.tabs button').forEach(function (b) {
+    b.classList.toggle('active', b.getAttribute('data-tab') === nama);
+  });
+  if (location.hash !== '#' + nama) {
+    history.replaceState(null, '', '#' + nama);
+  }
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tabs button').forEach(function (b) {
+  b.addEventListener('click', function () { tampilTab(b.getAttribute('data-tab')); });
+});
+window.addEventListener('hashchange', function () {
+  tampilTab((location.hash || '#tugas').slice(1));
+});
+
+/* ---------- Format tanggal ---------- */
+function parseWaktu(s) {
+  // "yyyy-MM-dd HH:mm" (boleh ada detik / huruf T)
+  var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+}
+function formatWaktu(s) {
+  var d = parseWaktu(s);
+  if (!d) return s || '-';
+  var hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][d.getDay()];
+  var bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][d.getMonth()];
+  function dua(n) { return (n < 10 ? '0' : '') + n; }
+  return hari + ', ' + d.getDate() + ' ' + bulan + ' ' + d.getFullYear() +
+         ' pukul ' + dua(d.getHours()) + '.' + dua(d.getMinutes()) + ' WIB';
+}
+
+/* ---------- API ---------- */
+function api(body) {
+  return fetch(WORKER + '/api', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-access-key': kunci() },
+    body: JSON.stringify(body)
+  }).then(function (res) {
+    return res.json().catch(function () { return null; }).then(function (json) {
+      if (!res.ok || !json || json.ok === false) {
+        throw new Error((json && (json.error || json.message)) ||
+          ('Server menjawab ' + res.status + '. Coba lagi sebentar lagi.'));
+      }
+      return json;
+    });
+  });
+}
+
+function ajakanPengaturan() {
+  return '<div class="empty">Kunci akses belum diisi, Mas.<br>' +
+    'Isi dulu di tab Pengaturan supaya daftar ini bisa dimuat.<br><br>' +
+    '<button type="button" class="primary" data-ke-pengaturan>Ke Pengaturan</button></div>';
+}
+
+function muatData() {
+  if (!kunci()) {
+    $('list-tugas').innerHTML = ajakanPengaturan();
+    $('list-error').innerHTML = ajakanPengaturan();
+    return Promise.resolve();
+  }
+  $('list-tugas').innerHTML = '<div class="empty">Memuat daftar tugas…</div>';
+  $('list-error').innerHTML = '<div class="empty">Memuat daftar error…</div>';
+  return api({ aksi: 'data' }).then(function (json) {
+    data.tugas = Array.isArray(json.tugas) ? json.tugas : [];
+    data.error = Array.isArray(json.error) ? json.error : [];
+    renderTugas();
+    renderError();
+  }).catch(function (err) {
+    var html = '<div class="notice error">Gagal memuat data: ' + esc(err.message) +
+      '<br>Periksa kunci akses di Pengaturan, lalu muat ulang.</div>';
+    $('list-tugas').innerHTML = html;
+    $('list-error').innerHTML = html;
+  });
+}
+
+/* ---------- Render Tugas ---------- */
+function renderTugas() {
+  var list = data.tugas.slice().sort(function (a, b) {
+    var da = parseWaktu(a.jadwal), db = parseWaktu(b.jadwal);
+    if (da && db) return da - db;
+    return String(a.jadwal || '').localeCompare(String(b.jadwal || ''));
+  });
+  if (!list.length) {
+    $('list-tugas').innerHTML = '<div class="empty">Belum ada tugas terjadwal.<br>Tambahkan lewat formulir di bawah ini ya, Mas.</div>';
+    return;
+  }
+  $('list-tugas').innerHTML = list.map(function (t) {
+    var aktif = t.aktif === true || String(t.aktif).toUpperCase() === 'TRUE';
+    var html = '<article class="card"><h3>' + esc(t.judul || '(tanpa judul)') + '</h3>';
+    if (t.keterangan) html += '<p>' + esc(t.keterangan) + '</p>';
+    html += '<p>🗓️ ' + esc(formatWaktu(t.jadwal)) + '</p>';
+    html += '<div class="meta">' +
+      '<span class="chip ' + (aktif ? 'aktif' : 'nonaktif') + '">' + (aktif ? 'Aktif' : 'Nonaktif') + '</span>' +
+      '<span class="chip">🔁 ' + esc(t.pengulangan || 'sekali') + '</span>' +
+      (t.perangkat ? '<span class="chip">📱 ' + esc(t.perangkat) + '</span>' : '<span class="chip">📱 Semua perangkat</span>') +
+      (t.status ? '<span class="chip">Status: ' + esc(t.status) + '</span>' : '') +
+      (t.terakhir_terkirim ? '<span class="chip">Terakhir terkirim: ' + esc(formatWaktu(t.terakhir_terkirim)) + '</span>' : '') +
+      '</div><div class="actions">';
+    if (t.link) html += '<a class="btn" href="' + esc(t.link) + '" target="_blank" rel="noopener">Buka link</a>';
+    html += '<button type="button" data-aksi-tugas="toggle" data-id="' + esc(t.id) + '" data-aktif="' + (aktif ? '1' : '0') + '">' +
+      (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
+      '<button type="button" class="danger" data-aksi-tugas="hapus" data-id="' + esc(t.id) + '">Hapus</button>' +
+      '</div></article>';
+    return html;
+  }).join('');
+}
+
+/* ---------- Render Error ---------- */
+function renderError() {
+  var list = data.error.slice().reverse(); // terbaru dulu
+  if (!list.length) {
+    $('list-error').innerHTML = '<div class="empty">Belum ada laporan error. Semoga tetap aman ya, Mas. 🎉</div>';
+    return;
+  }
+  $('list-error').innerHTML = list.map(function (e) {
+    var status = String(e.status || 'baru').toLowerCase();
+    var html = '<article class="card"><h3>' + esc(e.sumber || 'Error') +
+      (e.kode ? ' · ' + esc(e.kode) : '') + '</h3>';
+    if (e.pesan) html += '<p>' + esc(e.pesan) + '</p>';
+    if (e.detail) html += '<p>' + esc(e.detail) + '</p>';
+    html += '<p>🕐 ' + esc(formatWaktu(e.waktu)) + '</p>';
+    html += '<div class="meta"><span class="chip badge-' + esc(status) + '">' + esc(status) + '</span>';
+    if (Number(e.jumlah) > 1) html += '<span class="chip">Terjadi ' + esc(e.jumlah) + '×</span>';
+    html += '</div><div class="actions">';
+    if (e.link) html += '<a class="btn" href="' + esc(e.link) + '" target="_blank" rel="noopener">Buka link</a>';
+    if (status === 'baru') {
+      html += '<button type="button" data-aksi-error="dibaca" data-id="' + esc(e.id) + '">Tandai dibaca</button>';
+    }
+    if (status !== 'selesai') {
+      html += '<button type="button" class="primary" data-aksi-error="selesai" data-id="' + esc(e.id) + '">Selesai</button>';
+    }
+    html += '</div></article>';
+    return html;
+  }).join('');
+}
+
+/* ---------- Aksi daftar (delegasi klik) ---------- */
+document.addEventListener('click', function (ev) {
+  var kePengaturan = ev.target.closest('[data-ke-pengaturan]');
+  if (kePengaturan) { tampilTab('pengaturan'); return; }
+
+  var btnTugas = ev.target.closest('[data-aksi-tugas]');
+  if (btnTugas) {
+    var idT = btnTugas.getAttribute('data-id');
+    if (btnTugas.getAttribute('data-aksi-tugas') === 'toggle') {
+      var aktifBaru = btnTugas.getAttribute('data-aktif') !== '1';
+      btnTugas.disabled = true;
+      api({ aksi: 'tugas_ubah', id: idT, perubahan: { aktif: aktifBaru } })
+        .then(function () { toast(aktifBaru ? 'Tugas diaktifkan.' : 'Tugas dinonaktifkan.'); return muatData(); })
+        .catch(function (err) { toast('Gagal mengubah tugas: ' + err.message, true); btnTugas.disabled = false; });
+    } else if (btnTugas.getAttribute('data-aksi-tugas') === 'hapus') {
+      if (!confirm('Hapus tugas ini, Mas?')) return;
+      btnTugas.disabled = true;
+      api({ aksi: 'tugas_hapus', id: idT })
+        .then(function () { toast('Tugas dihapus.'); return muatData(); })
+        .catch(function (err) { toast('Gagal menghapus tugas: ' + err.message, true); btnTugas.disabled = false; });
+    }
+    return;
+  }
+
+  var btnError = ev.target.closest('[data-aksi-error]');
+  if (btnError) {
+    var statusBaru = btnError.getAttribute('data-aksi-error');
+    btnError.disabled = true;
+    api({ aksi: 'error_status', id: btnError.getAttribute('data-id'), status: statusBaru })
+      .then(function () { toast('Error ditandai ' + statusBaru + '.'); return muatData(); })
+      .catch(function (err) { toast('Gagal mengubah status error: ' + err.message, true); btnError.disabled = false; });
+  }
+});
+
+$('btn-muat-tugas').addEventListener('click', muatData);
+$('btn-muat-error').addEventListener('click', muatData);
+
+/* ---------- Tambah tugas ---------- */
+$('form-tugas').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  if (!kunci()) { toast('Isi kunci akses dulu di Pengaturan ya, Mas.', true); tampilTab('pengaturan'); return; }
+  var jadwal = $('t-jadwal').value; // yyyy-MM-ddTHH:mm
+  if (!jadwal) { toast('Jadwalnya belum diisi, Mas.', true); return; }
+  var tugas = {
+    judul: $('t-judul').value.trim(),
+    keterangan: $('t-keterangan').value.trim(),
+    jadwal: jadwal.replace('T', ' '),
+    pengulangan: $('t-pengulangan').value,
+    link: $('t-link').value.trim(),
+    perangkat: $('t-perangkat').value.trim(),
+    aktif: $('t-aktif').checked
+  };
+  var btn = $('btn-simpan-tugas');
+  btn.disabled = true; btn.textContent = 'Menyimpan…';
+  api({ aksi: 'tugas_tambah', tugas: tugas }).then(function () {
+    toast('Tugas tersimpan. Notifikasinya akan dikirim sesuai jadwal.');
+    $('form-tugas').reset();
+    $('t-aktif').checked = true;
+    $('box-tambah-tugas').open = false;
+    return muatData();
+  }).catch(function (err) {
+    toast('Gagal menyimpan tugas: ' + err.message, true);
+  }).then(function () {
+    btn.disabled = false; btn.textContent = 'Simpan tugas';
+  });
+});
+
+/* ---------- Pengaturan ---------- */
+function isiFormPengaturan() {
+  $('s-kunci').value = kunci();
+  $('s-perangkat').value = namaPerangkat();
+}
+$('form-pengaturan').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  localStorage.setItem('notif_access_key', $('s-kunci').value.trim());
+  localStorage.setItem('notif_device_name', $('s-perangkat').value.trim());
+  toast('Pengaturan tersimpan di perangkat ini.');
+  perbaruiStatusNotifikasi();
+  muatData();
+});
+
+/* ---------- Push notification ---------- */
+function b64uKeBytes(s) {
+  s = String(s).replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  var bin = atob(s), out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function workerPost(path, body) {
+  return fetch(WORKER + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-access-key': kunci() },
+    body: JSON.stringify(body || {})
+  }).then(function (res) {
+    return res.json().catch(function () { return null; }).then(function (json) {
+      if (!res.ok || !json || json.ok === false) {
+        throw new Error((json && (json.error || json.message)) ||
+          ('Worker menjawab ' + res.status + '.'));
+      }
+      return json;
+    });
+  });
+}
+function registrasiSW() {
+  if (!('serviceWorker' in navigator)) {
+    return Promise.reject(new Error('Browser ini tidak mendukung service worker.'));
+  }
+  return navigator.serviceWorker.register('./sw.js').then(function () {
+    return navigator.serviceWorker.ready;
+  });
+}
+function langgananSaatIni() {
+  return registrasiSW().then(function (reg) {
+    return reg.pushManager.getSubscription();
+  });
+}
+
+function perbaruiStatusNotifikasi() {
+  var el = $('status-notifikasi');
+  var standalone = window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  var iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  $('hint-install').hidden = !(iOS && !standalone);
+
+  if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+    el.textContent = 'Perangkat/browser ini belum mendukung push notification.' +
+      (iOS && !standalone ? ' Di iPhone, pasang dulu ke Layar Utama lalu buka dari ikonnya.' : '');
+    return;
+  }
+  langgananSaatIni().then(function (sub) {
+    var izin = Notification.permission;
+    if (sub) {
+      el.textContent = '✅ Notifikasi aktif untuk perangkat "' + (namaPerangkat() || '(belum diberi nama)') +
+        '". Izin browser: ' + izin + '.';
+    } else {
+      el.textContent = 'Notifikasi belum aktif di perangkat ini. Izin browser: ' + izin + '.' +
+        (kunci() ? '' : ' Isi kunci akses dulu di atas ya, Mas.');
+    }
+  }).catch(function (err) {
+    el.textContent = 'Status notifikasi belum bisa diperiksa: ' + err.message;
+  });
+}
+
+$('btn-aktifkan').addEventListener('click', function () {
+  var btn = this;
+  if (!kunci()) { toast('Isi kunci akses dulu ya, Mas, lalu simpan pengaturan.', true); $('s-kunci').focus(); return; }
+  if (!namaPerangkat()) { toast('Beri nama perangkat ini dulu ya, Mas, lalu simpan pengaturan.', true); $('s-perangkat').focus(); return; }
+  if (!('Notification' in window) || !('PushManager' in window)) {
+    toast('Perangkat ini belum mendukung push. Di iPhone, buka dari ikon Layar Utama.', true);
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'Mengaktifkan…';
+  Notification.requestPermission().then(function (izin) {
+    if (izin !== 'granted') throw new Error('Izin notifikasi tidak diberikan (' + izin + ').');
+    return registrasiSW();
+  }).then(function (reg) {
+    return fetch(WORKER + '/config').then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (json) {
+        if (!res.ok || !json || !json.vapidPublicKey) {
+          throw new Error('Kunci publik VAPID belum bisa diambil dari Worker.');
+        }
+        return reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: b64uKeBytes(json.vapidPublicKey)
+        });
+      });
+    });
+  }).then(function (sub) {
+    return workerPost('/subscribe', { sub: sub.toJSON(), label: namaPerangkat() });
+  }).then(function () {
+    toast('Notifikasi aktif untuk perangkat "' + namaPerangkat() + '". 🎉');
+    perbaruiStatusNotifikasi();
+  }).catch(function (err) {
+    toast('Gagal mengaktifkan notifikasi: ' + err.message, true);
+    perbaruiStatusNotifikasi();
+  }).then(function () {
+    btn.disabled = false; btn.textContent = 'Aktifkan notifikasi';
+  });
+});
+
+$('btn-matikan').addEventListener('click', function () {
+  var btn = this;
+  btn.disabled = true; btn.textContent = 'Mematikan…';
+  langgananSaatIni().then(function (sub) {
+    if (!sub) { toast('Notifikasi memang belum aktif di perangkat ini.'); return null; }
+    return workerPost('/unsubscribe', { endpoint: sub.endpoint })
+      .catch(function () { /* tetap lanjut melepas langganan lokal */ })
+      .then(function () { return sub.unsubscribe(); })
+      .then(function () { toast('Notifikasi dimatikan untuk perangkat ini.'); });
+  }).catch(function (err) {
+    toast('Gagal mematikan notifikasi: ' + err.message, true);
+  }).then(function () {
+    btn.disabled = false; btn.textContent = 'Matikan notifikasi';
+    perbaruiStatusNotifikasi();
+  });
+});
+
+$('btn-tes').addEventListener('click', function () {
+  var btn = this;
+  if (!kunci()) { toast('Isi kunci akses dulu ya, Mas.', true); return; }
+  btn.disabled = true; btn.textContent = 'Mengirim tes…';
+  langgananSaatIni().then(function (sub) {
+    if (!sub) throw new Error('Perangkat ini belum terdaftar. Aktifkan notifikasi dulu ya, Mas.');
+    return workerPost('/test', { endpoint: sub.endpoint });
+  }).then(function () {
+    toast('Tes terkirim. Coba tutup aplikasi ini, notifikasinya harus tetap muncul.');
+  }).catch(function (err) {
+    toast('Tes gagal: ' + err.message, true);
+  }).then(function () {
+    btn.disabled = false; btn.textContent = 'Kirim tes';
+  });
+});
+
+/* ---------- Mulai ---------- */
+isiFormPengaturan();
+tampilTab((location.hash || '#tugas').slice(1));
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(function (err) {
+    toast('Service worker gagal dipasang: ' + err.message, true);
+  });
+}
+perbaruiStatusNotifikasi();
+muatData();
+</script>
+</body>
+</html>
