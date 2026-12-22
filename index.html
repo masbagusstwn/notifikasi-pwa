@@ -234,6 +234,8 @@
   .info-waktu{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;
     font-size:.88rem;color:var(--muted)}
   .info-waktu strong{color:var(--text);font-variant-numeric:tabular-nums}
+  .riwayat p{margin:14px 0}
+  .riwayat .deskripsi{display:block;margin-top:2px;color:var(--muted)}
   .kepala-daftar{position:sticky;top:0;z-index:15;background:var(--bg);
     padding:10px 0 2px;margin:-10px 0 0}
   @media (min-width:640px){ header h1{font-size:1.9rem} }
@@ -383,40 +385,40 @@
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
       <p class="hint">Memeriksa versi terbaru, membersihkan cache lama, lalu memuat ulang aplikasi. Pengaturan dan langganan notifikasi tidak terpengaruh.</p>
-      <details>
+      <details class="riwayat">
         <summary>Riwayat versi</summary>
-        <p><strong>Versi 13</strong> — 22 Desember 2026, 19.13 WIB. Kepala daftar tugas
+        <p><strong>Versi 13</strong> — 22 Desember 2026, 19.13 WIB.<span class="deskripsi">Kepala daftar tugas
         dan error menempel di atas saat digulir, info data terakhir diambil
-        tampil relatif per menit, dan perbaikan penghapusan error massal.</p>
-      <p><strong>Versi 12</strong> — 22 Desember 2026, 18.57 WIB. Tombol Reset merah,
+        tampil relatif per menit, dan perbaikan penghapusan error massal.</span></p>
+      <p><strong>Versi 12</strong> — 22 Desember 2026, 18.57 WIB.<span class="deskripsi">Tombol Reset merah,
         dropdown Proper, error dapat dipilih dan dihapus sekaligus, popup Muat
         ulang diperbaiki, data tidak dimuat otomatis dengan jam berjalan dan info
         data terakhir, pemberitahuan kecil lebih lama, tombol Ubah perangkat
-        ungu, pil Aktif/Nonaktif beremoji, dan tombol Muat ulang hijau gelap.</p>
-      <p><strong>Versi 11</strong> — 22 Desember 2026, 18.44 WIB. Tombol Reset filter,
+        ungu, pil Aktif/Nonaktif beremoji, dan tombol Muat ulang hijau gelap.</span></p>
+      <p><strong>Versi 11</strong> — 22 Desember 2026, 18.44 WIB.<span class="deskripsi">Tombol Reset filter,
         opsi filter perangkat tidak dobel, popup loading langsung di semua tombol
         aksi, tombol Tutup pada formulir Tambah tugas, dan rekomendasi jadwal
-        cepat lebih banyak dalam satu baris geser.</p>
-      <p><strong>Versi 10</strong> — 22 Desember 2026, 18.33 WIB. Tema satu tombol
+        cepat lebih banyak dalam satu baris geser.</span></p>
+      <p><strong>Versi 10</strong> — 22 Desember 2026, 18.33 WIB.<span class="deskripsi">Tema satu tombol
         bergilir, scrollbar disembunyikan, pencarian dan filter pada daftar tugas
-        dan error, serta perangkat tujuan setiap tugas dapat diubah dari kartunya.</p>
-      <p><strong>Versi 09</strong> — 22 Desember 2026, 14.41 WIB. Tombol Perbarui
-        aplikasi dan pemeriksaan versi terbaru otomatis setiap aplikasi dibuka.</p>
-      <p><strong>Versi 08</strong> — 22 Desember 2026, 14.38 WIB. Langganan notifikasi
-        diperbarui otomatis setiap aplikasi dibuka.</p>
-      <p><strong>Versi 07</strong> — 22 Desember 2026, 14.31 WIB. Parameter wajib yang
-        kosong ditolak di semua rute dan tidak dicatat.</p>
-      <p><strong>Versi 06</strong> — 22 Desember 2026, 14.06 WIB. Kolom tanggal pada
-        sheet error tampil seragam dd-MM-yyyy HH:mm seperti sheet tugas.</p>
-      <p><strong>Versi 05</strong> — 22 Desember 2026, 14.00 WIB. Rute pantau data
-        GET /data pada Worker untuk integrasi bot lain melalui URL pendek.</p>
-      <p><strong>Versi 04</strong> — 22 Desember 2026, 13.05 WIB. Tugas cermin yang
+        dan error, serta perangkat tujuan setiap tugas dapat diubah dari kartunya.</span></p>
+      <p><strong>Versi 09</strong> — 22 Desember 2026, 14.41 WIB.<span class="deskripsi">Tombol Perbarui
+        aplikasi dan pemeriksaan versi terbaru otomatis setiap aplikasi dibuka.</span></p>
+      <p><strong>Versi 08</strong> — 22 Desember 2026, 14.38 WIB.<span class="deskripsi">Langganan notifikasi
+        diperbarui otomatis setiap aplikasi dibuka.</span></p>
+      <p><strong>Versi 07</strong> — 22 Desember 2026, 14.31 WIB.<span class="deskripsi">Parameter wajib yang
+        kosong ditolak di semua rute dan tidak dicatat.</span></p>
+      <p><strong>Versi 06</strong> — 22 Desember 2026, 14.06 WIB.<span class="deskripsi">Kolom tanggal pada
+        sheet error tampil seragam dd-MM-yyyy HH:mm seperti sheet tugas.</span></p>
+      <p><strong>Versi 05</strong> — 22 Desember 2026, 14.00 WIB.<span class="deskripsi">Rute pantau data
+        GET /data pada Worker untuk integrasi bot lain melalui URL pendek.</span></p>
+      <p><strong>Versi 04</strong> — 22 Desember 2026, 13.05 WIB.<span class="deskripsi">Tugas cermin yang
         jadwalnya hilang dari import ikut terhapus, dan semua kolom tanggal pada
-        spreadsheet tampil seragam dd-MM-yyyy HH:mm.</p>
-      <p><strong>Versi 03</strong> — 22 Desember 2026, 12.49 WIB. Nama aplikasi
+        spreadsheet tampil seragam dd-MM-yyyy HH:mm.</span></p>
+      <p><strong>Versi 03</strong> — 22 Desember 2026, 12.49 WIB.<span class="deskripsi">Nama aplikasi
         menjadi Notification App, bahasa antarmuka profesional dan hangat, perangkat
         tujuan dapat dipilih beberapa sekaligus, dan jadwal Financial App tersinkron
-        otomatis melalui sheet import_tugas.</p>
+        otomatis melalui sheet import_tugas.</span></p>
       <p><strong>Versi 02</strong> — 22 Desember 2026, 12.10 WIB<br>
         Tema terang/gelap, tombol berwarna, popup loading, pemilih jadwal
         sendiri, dropdown perangkat terdaftar, dan kartu error lebih rapi.</p>
