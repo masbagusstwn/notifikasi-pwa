@@ -29,10 +29,10 @@
     }
   ],
   "lang": "id",
-  "name": "Notifikasi Mas",
+  "name": "Notification App",
   "orientation": "portrait",
   "scope": "./",
-  "short_name": "Notifikasi",
+  "short_name": "Notification",
   "start_url": "./",
   "theme_color": "#2563eb"
 }

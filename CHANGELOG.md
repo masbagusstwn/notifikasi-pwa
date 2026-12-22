@@ -3,6 +3,21 @@
 Semua perubahan penting pada Aplikasi Notifikasi PWA dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## [Versi 03] — 22 Desember 2026, 12.49 WIB
+
+### Ditambah
+
+- Perangkat tujuan tugas dapat dipilih beberapa sekaligus melalui daftar
+  centang.
+- Sinkronisasi otomatis jadwal dari Financial App melalui sheet
+  import_tugas.
+
+### Diubah
+
+- Nama aplikasi menjadi Notification App di seluruh tampilan dan judul
+  bawaan notifikasi.
+- Bahasa antarmuka dibuat profesional dan hangat tanpa sapaan personal.
+
 ## [Versi 02] — 22 Desember 2026, 12.10 WIB
 
 ### Ditambahkan

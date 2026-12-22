@@ -1,11 +1,11 @@
 'use strict';
-/* Notifikasi Mas — service worker
-   - Cache app shell versi notifikasi-v2
+/* Notification App — service worker
+   - Cache app shell versi notifikasi-v3
    - Navigasi network-first, fallback cache saat offline
    - Push: tampilkan notifikasi {title, body, url, tag}
    - Klik notifikasi: fokus tab yang ada atau buka url tujuan */
 
-var CACHE = 'notifikasi-v2';
+var CACHE = 'notifikasi-v3';
 var APP_SHELL = [
   './',
   './index.html',
@@ -84,9 +84,9 @@ self.addEventListener('push', function (event) {
   } catch (e) {
     data = { body: event.data ? event.data.text() : '' };
   }
-  var title = data.title || 'Notifikasi Mas';
+  var title = data.title || 'Notification App';
   var options = {
-    body: data.body || 'Ada aktivitas baru, Mas.',
+    body: data.body || 'Ada aktivitas baru.',
     icon: './icon-192.png',
     badge: './icon-192.png',
     tag: data.tag || 'notifikasi-mas',

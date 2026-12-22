@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Aplikasi Notifikasi PWA</title>
-<meta name="description" content="Notifikasi Mas — daftar tugas terjadwal dan laporan error dalam satu aplikasi, dengan push notification.">
+<title>Notification App</title>
+<meta name="description" content="Notification App — daftar tugas terjadwal dan laporan error dalam satu aplikasi, dengan push notification.">
 <meta name="theme-color" id="meta-theme" content="#ffffff">
 <script>
 /* Tema dipasang sebelum halaman digambar supaya tidak berkedip. */
@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Notifikasi">
+<meta name="apple-mobile-web-app-title" content="Notification">
 <style>
   :root{
     --bg:#f4f6f8; --card:#ffffff; --card2:#eef2f5;
@@ -130,6 +130,10 @@
   .check{display:flex;align-items:center;gap:10px;margin:14px 0}
   .check input{width:auto;transform:scale(1.25);accent-color:var(--blue)}
   .check label{margin:0}
+  .device-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .device-list label{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;cursor:pointer}
+  .device-list input{width:auto;transform:scale(1.25);accent-color:var(--blue)}
   .hint{color:var(--muted);font-size:.88rem;line-height:1.5}
   .statusline{margin:10px 0;line-height:1.55}
   #toast{
@@ -221,7 +225,7 @@
 <body>
 <header>
   <div class="header-top">
-    <h1>🔔 Notifikasi Mas</h1>
+    <h1>🔔 Notification App</h1>
     <div class="tema-pilih" role="group" aria-label="Pilihan tema">
       <button type="button" data-tema="terang">☀️ Terang</button>
       <button type="button" data-tema="gelap">🌙 Gelap</button>
@@ -264,11 +268,11 @@
         </select>
         <label for="t-link">Link tujuan (boleh kosong)</label>
         <input id="t-link" type="url" placeholder="https://…">
-        <label for="t-perangkat">Perangkat tujuan</label>
-        <select id="t-perangkat">
-          <option value="">📱 Semua Perangkat</option>
-        </select>
-        <p class="hint">Perangkat yang sudah mengaktifkan notifikasi tercatat otomatis dan muncul di daftar ini.</p>
+        <label>Perangkat tujuan</label>
+        <div class="device-list" id="t-perangkat-list">
+          <label><input type="checkbox" id="t-perangkat-semua" checked> 📱 Semua Perangkat</label>
+        </div>
+        <p class="hint">Pilih satu atau beberapa perangkat. Perangkat yang sudah mengaktifkan notifikasi tercatat otomatis dan muncul di daftar ini.</p>
         <div class="check">
           <input id="t-aktif" type="checkbox" checked>
           <label for="t-aktif">Aktif</label>
@@ -294,7 +298,7 @@
     <form class="card" id="form-pengaturan">
       <label for="s-kunci">Kunci akses</label>
       <input id="s-kunci" type="password" autocomplete="off" placeholder="Kunci akses aplikasi ini">
-      <p class="hint">Kunci yang sama dengan yang Mas pasang di Worker dan Apps Script. Disimpan hanya di perangkat ini.</p>
+      <p class="hint">Gunakan kunci yang sama dengan yang terpasang di Worker dan Apps Script. Kunci ini hanya disimpan di perangkat ini.</p>
       <label for="s-perangkat">Nama perangkat</label>
       <input id="s-perangkat" maxlength="60" placeholder="Mis. iPhone / Laptop">
       <p class="hint">Nama ini dipakai kalau tugas atau error hanya ditujukan ke perangkat tertentu.</p>
@@ -316,10 +320,14 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Aplikasi Notifikasi Mas, Versi 02. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 03. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <details>
         <summary>Riwayat versi</summary>
-        <p><strong>Versi 02</strong> — 22 Desember 2026, 12.10 WIB<br>
+        <p><strong>Versi 03</strong> — 22 Desember 2026, 12.49 WIB. Nama aplikasi
+        menjadi Notification App, bahasa antarmuka profesional dan hangat, perangkat
+        tujuan dapat dipilih beberapa sekaligus, dan jadwal Financial App tersinkron
+        otomatis melalui sheet import_tugas.</p>
+      <p><strong>Versi 02</strong> — 22 Desember 2026, 12.10 WIB<br>
         Tema terang/gelap, tombol berwarna, popup loading, pemilih jadwal
         sendiri, dropdown perangkat terdaftar, dan kartu error lebih rapi.</p>
         <p><strong>Versi 01</strong> — 22 Desember 2026, 11.35 WIB<br>
@@ -471,7 +479,7 @@ function api(body) {
 }
 
 function ajakanPengaturan() {
-  return '<div class="empty">Kunci akses belum diisi, Mas.<br>' +
+  return '<div class="empty">Kunci akses belum diisi. Isi di Pengaturan untuk memuat daftar ini.<br>' +
     'Isi dulu di tab Pengaturan supaya daftar ini bisa dimuat.<br><br>' +
     '<button type="button" class="primary" data-ke-pengaturan>Ke Pengaturan</button></div>';
 }
@@ -537,18 +545,44 @@ function muatData(diam) {
 
 /* ---------- Daftar perangkat terdaftar ---------- */
 function renderPilihanPerangkat() {
-  var select = $('t-perangkat');
-  var terpilih = select.value;
-  var html = '<option value="">📱 Semua Perangkat</option>';
+  var wadah = $('t-perangkat-list');
+  var terpilih = {};
+  wadah.querySelectorAll('input[data-perangkat]:checked').forEach(function (el) {
+    terpilih[el.getAttribute('data-perangkat')] = true;
+  });
+  var adaTerpilih = Object.keys(terpilih).length > 0;
+  var html = '<label><input type="checkbox" id="t-perangkat-semua"' +
+    (adaTerpilih ? '' : ' checked') + '> 📱 Semua Perangkat</label>';
   data.perangkat.forEach(function (d) {
     if (d && d.nama) {
-      html += '<option value="' + esc(d.nama) + '">📱 ' + esc(d.nama) + '</option>';
+      html += '<label><input type="checkbox" data-perangkat="' + esc(d.nama) + '"' +
+        (terpilih[d.nama] ? ' checked' : '') + '> 📱 ' + esc(d.nama) + '</label>';
     }
   });
-  select.innerHTML = html;
-  select.value = terpilih;
-  if (select.value !== terpilih) select.value = '';
+  wadah.innerHTML = html;
 }
+function perangkatTerpilih() {
+  var nama = [];
+  $('t-perangkat-list').querySelectorAll('input[data-perangkat]:checked').forEach(function (el) {
+    nama.push(el.getAttribute('data-perangkat'));
+  });
+  return nama.join(', '); // kosong = semua perangkat
+}
+document.addEventListener('change', function (e) {
+  var el = e.target;
+  if (!el || !el.closest || !el.closest('#t-perangkat-list')) return;
+  var wadah = $('t-perangkat-list');
+  var semua = $('t-perangkat-semua');
+  var kotak = wadah.querySelectorAll('input[data-perangkat]');
+  if (el === semua && semua.checked) {
+    kotak.forEach(function (k) { k.checked = false; });
+  } else if (el !== semua && el.checked) {
+    semua.checked = false;
+  }
+  var ada = false;
+  kotak.forEach(function (k) { if (k.checked) ada = true; });
+  if (!ada) semua.checked = true;
+});
 function catatPerangkatSaya(status) {
   if (!kunci() || !namaPerangkat()) return Promise.resolve();
   return api({ aksi: 'perangkat_catat', nama: namaPerangkat(), status: status })
@@ -563,7 +597,7 @@ function renderTugas() {
     return String(a.jadwal || '').localeCompare(String(b.jadwal || ''));
   });
   if (!list.length) {
-    $('list-tugas').innerHTML = '<div class="empty">Belum ada tugas terjadwal.<br>Tambahkan lewat formulir di bawah ini ya, Mas.</div>';
+    $('list-tugas').innerHTML = '<div class="empty">Belum ada tugas terjadwal.<br>Tambahkan tugas pertama melalui formulir di bawah ini.</div>';
     return;
   }
   $('list-tugas').innerHTML = list.map(function (t) {
@@ -574,7 +608,7 @@ function renderTugas() {
     html += '<div class="meta">' +
       '<span class="chip ' + (aktif ? 'aktif' : 'nonaktif') + '">' + (aktif ? 'Aktif' : 'Nonaktif') + '</span>' +
       '<span class="chip">🔁 ' + esc(t.pengulangan || 'sekali') + '</span>' +
-      (t.perangkat ? '<span class="chip">📱 ' + esc(t.perangkat) + '</span>' : '<span class="chip">📱 Semua perangkat</span>') +
+      (t.perangkat ? '<span class="chip">📱 ' + esc(t.perangkat).replace(/, /g, ' + ') + '</span>' : '<span class="chip">📱 Semua perangkat</span>') +
       (t.status ? '<span class="chip status-' + esc(String(t.status).toLowerCase()) + '">Status: ' + esc(t.status) + '</span>' : '') +
       (t.terakhir_terkirim ? '<span class="chip">Terakhir terkirim: ' + esc(formatWaktu(t.terakhir_terkirim)) + '</span>' : '') +
       '</div><div class="actions">';
@@ -591,7 +625,7 @@ function renderTugas() {
 function renderError() {
   var list = data.error.slice().reverse(); // terbaru dulu
   if (!list.length) {
-    $('list-error').innerHTML = '<div class="empty">Belum ada laporan error. Semoga tetap aman ya, Mas. 🎉</div>';
+    $('list-error').innerHTML = '<div class="empty">Belum ada laporan error. Semua berjalan aman.</div>';
     return;
   }
   $('list-error').innerHTML = list.map(function (e) {
@@ -633,7 +667,7 @@ document.addEventListener('click', function (ev) {
         .then(function () { toast(aktifBaru ? 'Tugas diaktifkan.' : 'Tugas dinonaktifkan.'); return muatData(); })
         .catch(function (err) { toast('Gagal mengubah tugas: ' + err.message, true); btnTugas.disabled = false; });
     } else if (btnTugas.getAttribute('data-aksi-tugas') === 'hapus') {
-      if (!confirm('Hapus tugas ini, Mas?')) return;
+      if (!confirm('Hapus tugas ini?')) return;
       btnTugas.disabled = true;
       api({ aksi: 'tugas_hapus', id: idT })
         .then(function () { toast('Tugas dihapus.'); return muatData(); })
@@ -766,16 +800,16 @@ tampilJadwalTerpilih();
 /* ---------- Tambah tugas ---------- */
 $('form-tugas').addEventListener('submit', function (ev) {
   ev.preventDefault();
-  if (!kunci()) { toast('Isi kunci akses dulu di Pengaturan ya, Mas.', true); tampilTab('pengaturan'); return; }
+  if (!kunci()) { toast('Isi kunci akses di Pengaturan terlebih dahulu.', true); tampilTab('pengaturan'); return; }
   var jadwal = $('t-jadwal').value; // yyyy-MM-ddTHH:mm
-  if (!jadwal) { toast('Jadwalnya belum diisi, Mas.', true); return; }
+  if (!jadwal) { toast('Jadwalnya belum dipilih.', true); return; }
   var tugas = {
     judul: $('t-judul').value.trim(),
     keterangan: $('t-keterangan').value.trim(),
     jadwal: jadwal.replace('T', ' '),
     pengulangan: $('t-pengulangan').value,
     link: $('t-link').value.trim(),
-    perangkat: $('t-perangkat').value.trim(),
+    perangkat: perangkatTerpilih(),
     aktif: $('t-aktif').checked
   };
   var btn = $('btn-simpan-tugas');
@@ -786,6 +820,7 @@ $('form-tugas').addEventListener('submit', function (ev) {
     $('t-jadwal').value = '';
     tampilJadwalTerpilih();
     $('t-aktif').checked = true;
+    renderPilihanPerangkat();
     $('box-tambah-tugas').open = false;
     return muatData();
   }).catch(function (err) {
@@ -866,7 +901,7 @@ function perbaruiStatusNotifikasi() {
         '". Izin browser: ' + izin + '.';
     } else {
       el.textContent = 'Notifikasi belum aktif di perangkat ini. Izin browser: ' + izin + '.' +
-        (kunci() ? '' : ' Isi kunci akses dulu di atas ya, Mas.');
+        (kunci() ? '' : ' Isi kunci akses di atas untuk melanjutkan.');
     }
   }).catch(function (err) {
     el.textContent = 'Status notifikasi belum bisa diperiksa: ' + err.message;
@@ -875,8 +910,8 @@ function perbaruiStatusNotifikasi() {
 
 $('btn-aktifkan').addEventListener('click', function () {
   var btn = this;
-  if (!kunci()) { toast('Isi kunci akses dulu ya, Mas, lalu simpan pengaturan.', true); $('s-kunci').focus(); return; }
-  if (!namaPerangkat()) { toast('Beri nama perangkat ini dulu ya, Mas, lalu simpan pengaturan.', true); $('s-perangkat').focus(); return; }
+  if (!kunci()) { toast('Isi kunci akses, lalu simpan pengaturan untuk melanjutkan.', true); $('s-kunci').focus(); return; }
+  if (!namaPerangkat()) { toast('Beri nama perangkat ini, lalu simpan pengaturan untuk melanjutkan.', true); $('s-perangkat').focus(); return; }
   if (!('Notification' in window) || !('PushManager' in window)) {
     toast('Perangkat ini belum mendukung push. Di iPhone, buka dari ikon Layar Utama.', true);
     return;
@@ -933,10 +968,10 @@ $('btn-matikan').addEventListener('click', function () {
 
 $('btn-tes').addEventListener('click', function () {
   var btn = this;
-  if (!kunci()) { toast('Isi kunci akses dulu ya, Mas.', true); return; }
+  if (!kunci()) { toast('Isi kunci akses untuk melanjutkan.', true); return; }
   btn.disabled = true; btn.textContent = 'Mengirim tes…';
   langgananSaatIni().then(function (sub) {
-    if (!sub) throw new Error('Perangkat ini belum terdaftar. Aktifkan notifikasi dulu ya, Mas.');
+    if (!sub) throw new Error('Perangkat ini belum terdaftar. Aktifkan notifikasi untuk mengirim tes.');
     return workerPost('/test', { endpoint: sub.endpoint });
   }).then(function () {
     toast('Tes terkirim. Coba tutup aplikasi ini, notifikasinya harus tetap muncul.');

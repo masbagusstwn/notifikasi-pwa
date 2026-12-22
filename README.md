@@ -1,4 +1,4 @@
-# Notifikasi Mas — Aplikasi Notifikasi PWA
+# Notification App — Notification App
 
 PWA daftar tugas terjadwal dan laporan error, dengan push notification
 saat aplikasi tertutup.
