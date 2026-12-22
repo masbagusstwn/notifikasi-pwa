@@ -63,6 +63,12 @@
   .filter input[type="search"]{flex:1 1 100%}
   .filter select{flex:1 1 140px}
   .editor-perangkat{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+  .pilih-error{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+  .pilih-error label{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+  .pilih-error input,.centang-error{width:20px;height:20px;accent-color:var(--accent)}
+  .judul-error{display:flex;align-items:flex-start;gap:10px}
+  .judul-error h3{flex:1}
+  .judul-error input{margin-top:2px;flex:0 0 auto}
   .tabs{
     position:fixed;left:0;right:0;bottom:0;z-index:20;
     background:var(--tabbg);border-top:1px solid var(--line);
@@ -91,7 +97,7 @@
     background:var(--card2);border:1px solid var(--line);color:var(--muted);
   }
   .chip.aktif{color:#ffffff;background:var(--green);border-color:var(--green);font-weight:700}
-  .chip.nonaktif{color:#ffffff;background:var(--amber);border-color:var(--amber);font-weight:700}
+  .chip.nonaktif{color:#ffffff;background:var(--red);border-color:var(--red);font-weight:700}
   .chip.status-menunggu{color:#ffffff;background:var(--amber);border-color:var(--amber);font-weight:700}
   .chip.status-terkirim{color:#ffffff;background:var(--blue);border-color:var(--blue);font-weight:700}
   .chip.status-nonaktif{color:var(--muted)}
@@ -114,6 +120,8 @@
   button.warning{background:var(--amber);border-color:var(--amber);color:#ffffff}
   button.info{background:var(--sky);border-color:var(--sky);color:#ffffff}
   button.danger{background:var(--red);border-color:var(--red);color:#ffffff}
+  button.ungu{background:#7c3aed;border-color:#7c3aed;color:#ffffff}
+  button.hijau-gelap{background:#15803d;border-color:#15803d;color:#ffffff}
   button:disabled{opacity:.55;cursor:wait}
   .empty,.notice{
     border:1px dashed var(--line);border-radius:var(--radius);padding:20px 16px;
@@ -139,7 +147,7 @@
   .statusline{margin:10px 0;line-height:1.55}
   #toast{
     position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));
-    max-width:728px;margin:0 auto;z-index:30;display:none;
+    max-width:728px;margin:0 auto;z-index:60;display:none;
     background:var(--card);border:1px solid var(--blue);color:var(--text);
     border-radius:14px;padding:13px 16px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.25);
   }
@@ -223,6 +231,9 @@
   .jam-baris select{width:auto;flex:1;text-align:center;font-size:1.05rem}
   .jadwal-aksi{display:flex;gap:8px;margin-top:18px}
   .jadwal-aksi button{flex:1}
+  .info-waktu{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;
+    font-size:.88rem;color:var(--muted)}
+  .info-waktu strong{color:var(--text);font-variant-numeric:tabular-nums}
   @media (min-width:640px){ header h1{font-size:1.9rem} }
 </style>
 </head>
@@ -235,6 +246,10 @@
     </div>
   </div>
   <p>Tugas terjadwal dan laporan error dalam satu tempat. Kalau ada yang jatuh tempo atau error baru, notifikasinya datang ke perangkat ini.</p>
+  <div class="info-waktu">
+    <span>🕐 <strong id="jam-sekarang">--.--.--</strong> WIB</span>
+    <span id="data-terakhir">Data terakhir diambil: belum dimuat</span>
+  </div>
 </header>
 
 <main>
@@ -242,7 +257,7 @@
   <section id="panel-tugas" class="panel" aria-label="Daftar tugas">
     <div class="bar">
       <h2>Tugas terjadwal</h2>
-      <button type="button" id="btn-muat-tugas">↻ Muat ulang</button>
+      <button type="button" class="hijau-gelap" id="btn-muat-tugas">↻ Muat ulang</button>
     </div>
     <div class="filter">
       <input type="search" id="cari-tugas" placeholder="Cari judul atau deskripsi tugas…" aria-label="Cari tugas">
@@ -255,7 +270,7 @@
       <select id="filter-tugas-pengulangan" aria-label="Filter pengulangan tugas">
         <option value="">Semua pengulangan</option>
       </select>
-      <button type="button" id="reset-filter-tugas">Reset filter</button>
+      <button type="button" class="danger" id="reset-filter-tugas">Reset</button>
     </div>
     <div id="list-tugas"></div>
 
@@ -308,7 +323,7 @@
   <section id="panel-error" class="panel" aria-label="Daftar error">
     <div class="bar">
       <h2>Laporan error</h2>
-      <button type="button" id="btn-muat-error">↻ Muat ulang</button>
+      <button type="button" class="hijau-gelap" id="btn-muat-error">↻ Muat ulang</button>
     </div>
     <div class="filter">
       <input type="search" id="cari-error" placeholder="Cari sumber, kode, atau deskripsi error…" aria-label="Cari error">
@@ -318,7 +333,12 @@
       <select id="filter-error-status" aria-label="Filter status error">
         <option value="">Semua status</option>
       </select>
-      <button type="button" id="reset-filter-error">Reset filter</button>
+      <button type="button" class="danger" id="reset-filter-error">Reset</button>
+    </div>
+    <div class="pilih-error" id="pilih-error" hidden>
+      <label><input type="checkbox" id="pilih-semua-error"> Pilih semua</label>
+      <button type="button" class="danger" id="hapus-error-terpilih" disabled>
+        Hapus terpilih</button>
     </div>
     <div id="list-error"></div>
   </section>
@@ -352,14 +372,19 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 11. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 12. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
       <p class="hint">Memeriksa versi terbaru, membersihkan cache lama, lalu memuat ulang aplikasi. Pengaturan dan langganan notifikasi tidak terpengaruh.</p>
       <details>
         <summary>Riwayat versi</summary>
-        <p><strong>Versi 11</strong> — 22 Desember 2026, 18.44 WIB. Tombol Reset filter,
+        <p><strong>Versi 12</strong> — 22 Desember 2026, 18.57 WIB. Tombol Reset merah,
+        dropdown Proper, error dapat dipilih dan dihapus sekaligus, popup Muat
+        ulang diperbaiki, data tidak dimuat otomatis dengan jam berjalan dan info
+        data terakhir, pemberitahuan kecil lebih lama, tombol Ubah perangkat
+        ungu, pil Aktif/Nonaktif beremoji, dan tombol Muat ulang hijau gelap.</p>
+      <p><strong>Versi 11</strong> — 22 Desember 2026, 18.44 WIB. Tombol Reset filter,
         opsi filter perangkat tidak dobel, popup loading langsung di semua tombol
         aksi, tombol Tutup pada formulir Tambah tugas, dan rekomendasi jadwal
         cepat lebih banyak dalam satu baris geser.</p>
@@ -435,6 +460,7 @@
 'use strict';
 var WORKER = 'https://notifikasi-push.mas-bagusstwn.workers.dev';
 var data = { tugas: [], error: [], perangkat: [] };
+var errorTerpilih = {};
 var toastTimer = null;
 
 function $(id) { return document.getElementById(id); }
@@ -451,7 +477,7 @@ function toast(pesan, isError) {
   el.textContent = pesan;
   el.className = 'show' + (isError ? ' error' : '');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { el.className = ''; }, isError ? 7000 : 4000);
+  toastTimer = setTimeout(function () { el.className = ''; }, isError ? 9000 : 6000);
 }
 
 /* ---------- Tema terang / gelap / sistem ---------- */
@@ -567,7 +593,12 @@ function muatData(diam) {
     $('list-error').innerHTML = ajakanPengaturan();
     return Promise.resolve();
   }
-  if (sedangMemuat) return Promise.resolve();
+  if (sedangMemuat) {
+    // Muat ulang manual saat pemuatan lain masih berjalan: popup tetap
+    // ditampilkan supaya kliknya terasa diterima.
+    if (!diam) tampilLoading('Memuat tugas dan error…');
+    return Promise.resolve();
+  }
   sedangMemuat = true;
   // Muatan pertama: kerangka kartu. Muat ulang: daftar lama tetap terlihat
   // di belakang popup, tidak diganti kotak kosong yang bertumpuk.
@@ -590,6 +621,10 @@ function muatData(diam) {
     segarkanFilter();
     renderTugas();
     renderError();
+    var kini = new Date();
+    $('data-terakhir').textContent = 'Data terakhir diambil: ' +
+      formatWaktu(nilaiJadwal(kini).replace('T', ' ')).replace(' WIB', '') +
+      '.' + duaDigit(kini.getSeconds()) + ' WIB';
   }).catch(function (err) {
     var html = '<div class="notice error">Gagal memuat data: ' + esc(err.message) +
       '<br>Periksa kunci akses di Pengaturan, lalu muat ulang.</div>';
@@ -665,13 +700,17 @@ function catatPerangkatSaya(status) {
 }
 
 /* ---------- Pencarian & filter ---------- */
-function isiDropdownFilter(id, labelSemua, nilaiUnik) {
+function properTeks(v) {
+  return String(v).replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+}
+function isiDropdownFilter(id, labelSemua, nilaiUnik, proper) {
   var el = $(id);
   if (!el) return;
   var terpilih = el.value;
   var html = '<option value="">' + esc(labelSemua) + '</option>';
   nilaiUnik.forEach(function (v) {
-    html += '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+    html += '<option value="' + esc(v) + '">' +
+      esc(proper ? properTeks(v) : v) + '</option>';
   });
   el.innerHTML = html;
   el.value = nilaiUnik.indexOf(terpilih) >= 0 ? terpilih : '';
@@ -686,7 +725,7 @@ function unikDari(list, ambil) {
 }
 function segarkanFilter() {
   isiDropdownFilter('filter-tugas-status', 'Semua status',
-    unikDari(data.tugas, function (t) { return String(t.status || '').toLowerCase(); }));
+    unikDari(data.tugas, function (t) { return String(t.status || '').toLowerCase(); }), true);
   var perangkat = {};
   data.tugas.forEach(function (t) {
     String(t.perangkat || '').split(',').forEach(function (n) {
@@ -696,11 +735,11 @@ function segarkanFilter() {
   isiDropdownFilter('filter-tugas-perangkat', 'Semua perangkat',
     Object.keys(perangkat).sort());
   isiDropdownFilter('filter-tugas-pengulangan', 'Semua pengulangan',
-    unikDari(data.tugas, function (t) { return String(t.pengulangan || 'sekali').toLowerCase(); }));
+    unikDari(data.tugas, function (t) { return String(t.pengulangan || 'sekali').toLowerCase(); }), true);
   isiDropdownFilter('filter-error-sumber', 'Semua sumber',
     unikDari(data.error, function (e) { return String(e.sumber || ''); }));
   isiDropdownFilter('filter-error-status', 'Semua status',
-    unikDari(data.error, function (e) { return String(e.status || 'baru').toLowerCase(); }));
+    unikDari(data.error, function (e) { return String(e.status || 'baru').toLowerCase(); }), true);
 }
 ['cari-tugas', 'filter-tugas-status', 'filter-tugas-perangkat', 'filter-tugas-pengulangan']
   .forEach(function (id) {
@@ -762,7 +801,7 @@ function renderTugas() {
     if (t.keterangan) html += '<p>' + esc(t.keterangan) + '</p>';
     html += '<p>🗓️ ' + esc(formatWaktu(t.jadwal)) + '</p>';
     html += '<div class="meta">' +
-      '<span class="chip ' + (aktif ? 'aktif' : 'nonaktif') + '">' + (aktif ? 'Aktif' : 'Nonaktif') + '</span>' +
+      '<span class="chip ' + (aktif ? 'aktif' : 'nonaktif') + '">' + (aktif ? '🔔 Aktif' : '🔕 Nonaktif') + '</span>' +
       '<span class="chip">🔁 ' + esc(t.pengulangan || 'sekali') + '</span>' +
       (t.perangkat ? '<span class="chip">📱 ' + esc(t.perangkat).replace(/, /g, ' + ') + '</span>' : '<span class="chip">📱 Semua perangkat</span>') +
       (t.status ? '<span class="chip status-' + esc(String(t.status).toLowerCase()) + '">Status: ' + esc(t.status) + '</span>' : '') +
@@ -772,7 +811,7 @@ function renderTugas() {
     html += '<button type="button" class="' + (aktif ? 'warning' : 'success') + '" data-aksi-tugas="toggle" data-id="' + esc(t.id) + '" data-aktif="' + (aktif ? '1' : '0') + '">' +
       (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
       '<button type="button" class="danger" data-aksi-tugas="hapus" data-id="' + esc(t.id) + '">Hapus</button>' +
-      '<button type="button" data-aksi-tugas="perangkat" data-id="' + esc(t.id) +
+      '<button type="button" class="ungu" data-aksi-tugas="perangkat" data-id="' + esc(t.id) +
       '" data-perangkat="' + esc(t.perangkat || '') + '">Ubah perangkat</button>' +
       '</div><div class="editor-perangkat" id="editor-' + esc(t.id) + '" hidden></div></article>';
     return html;
@@ -780,9 +819,23 @@ function renderTugas() {
 }
 
 /* ---------- Render Error ---------- */
+function perbaruiPilihError(listTampil) {
+  var jumlah = Object.keys(errorTerpilih).length;
+  $('pilih-error').hidden = !data.error.length;
+  var btn = $('hapus-error-terpilih');
+  btn.disabled = !jumlah;
+  btn.textContent = jumlah ? 'Hapus terpilih (' + jumlah + ')' : 'Hapus terpilih';
+  var semua = $('pilih-semua-error');
+  var tampilTerpilih = listTampil.filter(function (e) {
+    return errorTerpilih[e.id];
+  }).length;
+  semua.checked = listTampil.length > 0 && tampilTerpilih === listTampil.length;
+  semua.indeterminate = tampilTerpilih > 0 && tampilTerpilih < listTampil.length;
+}
 function renderError() {
   var list = data.error.slice().reverse(); // terbaru dulu
   if (!list.length) {
+    perbaruiPilihError([]);
     $('list-error').innerHTML = '<div class="empty">Belum ada laporan error. Semua berjalan aman.</div>';
     return;
   }
@@ -798,14 +851,20 @@ function renderError() {
     return true;
   });
   if (!list.length) {
+    perbaruiPilihError([]);
     $('list-error').innerHTML = '<div class="empty">Tidak ada error yang cocok dengan pencarian atau filter.</div>';
     return;
   }
+  perbaruiPilihError(list);
   $('list-error').innerHTML = list.map(function (e) {
     var status = String(e.status || 'baru').toLowerCase();
     var labelStatus = { baru: '🔴 Baru', dibaca: '🟡 Dibaca', selesai: '🟢 Selesai' }[status] || status;
-    var html = '<article class="card error-' + esc(status) + '"><h3>' + esc(e.sumber || 'Error') +
-      (e.kode ? ' · ' + esc(e.kode) : '') + '</h3>';
+    var html = '<article class="card error-' + esc(status) + '">' +
+      '<div class="judul-error"><h3>' + esc(e.sumber || 'Error') +
+      (e.kode ? ' · ' + esc(e.kode) : '') + '</h3>' +
+      '<input type="checkbox" class="centang-error" data-pilih-error="' + esc(e.id) +
+      '" aria-label="Pilih error ini"' + (errorTerpilih[e.id] ? ' checked' : '') +
+      '></div>';
     if (e.pesan) html += '<p>' + esc(e.pesan) + '</p>';
     if (e.detail) html += '<p>' + esc(e.detail) + '</p>';
     html += '<p>🕐 ' + esc(formatWaktu(e.waktu)) + '</p>';
@@ -907,8 +966,44 @@ document.addEventListener('click', function (ev) {
   }
 });
 
-$('btn-muat-tugas').addEventListener('click', muatData);
-$('btn-muat-error').addEventListener('click', muatData);
+document.addEventListener('change', function (ev) {
+  var kotak = ev.target.closest ? ev.target.closest('[data-pilih-error]') : null;
+  if (!kotak) return;
+  var idPilih = kotak.getAttribute('data-pilih-error');
+  if (kotak.checked) errorTerpilih[idPilih] = true;
+  else delete errorTerpilih[idPilih];
+  renderError();
+});
+$('pilih-semua-error').addEventListener('change', function () {
+  var centang = this.checked;
+  document.querySelectorAll('[data-pilih-error]').forEach(function (kotak) {
+    var idPilih = kotak.getAttribute('data-pilih-error');
+    if (centang) errorTerpilih[idPilih] = true;
+    else delete errorTerpilih[idPilih];
+  });
+  renderError();
+});
+$('hapus-error-terpilih').addEventListener('click', function () {
+  var ids = Object.keys(errorTerpilih);
+  if (!ids.length) return;
+  if (!confirm('Hapus ' + ids.length + ' laporan error terpilih?')) return;
+  var btn = this;
+  btn.disabled = true;
+  tampilLoading('Menghapus ' + ids.length + ' laporan error…');
+  api({ aksi: 'error_hapus', ids: ids })
+    .then(function (hasil) {
+      errorTerpilih = {};
+      toast((hasil.terhapus || ids.length) + ' laporan error dihapus.');
+      return muatData();
+    })
+    .catch(function (err) {
+      sembunyiLoading();
+      toast('Gagal menghapus error: ' + err.message, true);
+      btn.disabled = false;
+    });
+});
+$('btn-muat-tugas').addEventListener('click', function () { muatData(); });
+$('btn-muat-error').addEventListener('click', function () { muatData(); });
 
 /* ---------- Pemilih jadwal buatan sendiri ---------- */
 var jadwalDipilih = null;   // Date yang sedang dipilih di popup
@@ -1250,15 +1345,15 @@ $('btn-tes').addEventListener('click', function () {
   });
 });
 
-/* ---------- Muat otomatis saat aplikasi dibuka kembali ---------- */
-function muatOtomatis() {
-  if (document.visibilityState !== 'visible') return;
-  if (!kunci() || sedangMemuat) return;
-  if (Date.now() - terakhirMuat < 15000) return; // jangan terlalu sering
-  muatData(true);
+/* ---------- Jam berjalan di header ---------- */
+function perbaruiJam() {
+  var kini = new Date();
+  $('jam-sekarang').textContent =
+    duaDigit(kini.getHours()) + '.' + duaDigit(kini.getMinutes()) + '.' +
+    duaDigit(kini.getSeconds());
 }
-document.addEventListener('visibilitychange', muatOtomatis);
-window.addEventListener('focus', muatOtomatis);
+perbaruiJam();
+setInterval(perbaruiJam, 1000);
 
 /* ---------- Mulai ---------- */
 isiFormPengaturan();

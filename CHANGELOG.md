@@ -3,6 +3,24 @@
 Semua perubahan penting pada Aplikasi Notifikasi PWA dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## [Versi 12] — 22 Desember 2026, 18.57 WIB
+
+### Diubah
+
+- Tombol Reset filter menjadi merah dengan label Reset.
+- Opsi dropdown status dan pengulangan tampil Proper.
+- Popup loading tombol Muat ulang selalu muncul saat diklik.
+- Data tidak lagi dimuat otomatis; header menampilkan jam berjalan
+  dan waktu data terakhir diambil.
+- Pemberitahuan kecil tampil lebih lama dan tidak tertutup blur.
+- Tombol Ubah perangkat berwarna ungu.
+- Pil Aktif dan Nonaktif berwarna hijau/merah dengan emoji lonceng.
+- Tombol Muat ulang berwarna hijau gelap.
+
+### Ditambah
+
+- Laporan error dapat dipilih dan dihapus sekaligus.
+
 ## [Versi 11] — 22 Desember 2026, 18.44 WIB
 
 ### Ditambah
