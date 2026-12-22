@@ -52,16 +52,17 @@
   .header-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
   header h1{margin:0;font-size:1.55rem;letter-spacing:.2px}
   header p{margin:6px 0 0;color:var(--muted);font-size:.95rem;line-height:1.45}
-  .tema-pilih{
-    display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);
-    border-radius:999px;padding:4px;
-  }
   .tema-pilih button{
-    border:0;background:transparent;color:var(--muted);border-radius:999px;
-    padding:7px 12px;font-size:.88rem;font-weight:700;cursor:pointer;
+    border:1px solid var(--line);background:var(--card2);color:var(--text);
+    border-radius:999px;padding:8px 14px;font-size:.88rem;font-weight:700;cursor:pointer;
   }
-  .tema-pilih button.active{background:var(--blue);color:var(--blue-text)}
   main{max-width:760px;margin:0 auto;padding:12px 16px 24px}
+  html{scrollbar-width:none}
+  body::-webkit-scrollbar{display:none}
+  .filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .filter input[type="search"]{flex:1 1 100%}
+  .filter select{flex:1 1 140px}
+  .editor-perangkat{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
   .tabs{
     position:fixed;left:0;right:0;bottom:0;z-index:20;
     background:var(--tabbg);border-top:1px solid var(--line);
@@ -226,10 +227,8 @@
 <header>
   <div class="header-top">
     <h1>🔔 Notification App</h1>
-    <div class="tema-pilih" role="group" aria-label="Pilihan tema">
-      <button type="button" data-tema="terang">☀️ Terang</button>
-      <button type="button" data-tema="gelap">🌙 Gelap</button>
-      <button type="button" data-tema="sistem">🖥️ Sistem</button>
+    <div class="tema-pilih">
+      <button type="button" id="btn-tema" aria-label="Ganti tema">🖥️ Sistem</button>
     </div>
   </div>
   <p>Tugas terjadwal dan laporan error dalam satu tempat. Kalau ada yang jatuh tempo atau error baru, notifikasinya datang ke perangkat ini.</p>
@@ -241,6 +240,18 @@
     <div class="bar">
       <h2>Tugas terjadwal</h2>
       <button type="button" id="btn-muat-tugas">↻ Muat ulang</button>
+    </div>
+    <div class="filter">
+      <input type="search" id="cari-tugas" placeholder="Cari judul atau deskripsi tugas…" aria-label="Cari tugas">
+      <select id="filter-tugas-status" aria-label="Filter status tugas">
+        <option value="">Semua status</option>
+      </select>
+      <select id="filter-tugas-perangkat" aria-label="Filter perangkat tugas">
+        <option value="">Semua perangkat</option>
+      </select>
+      <select id="filter-tugas-pengulangan" aria-label="Filter pengulangan tugas">
+        <option value="">Semua pengulangan</option>
+      </select>
     </div>
     <div id="list-tugas"></div>
 
@@ -288,6 +299,15 @@
       <h2>Laporan error</h2>
       <button type="button" id="btn-muat-error">↻ Muat ulang</button>
     </div>
+    <div class="filter">
+      <input type="search" id="cari-error" placeholder="Cari sumber, kode, atau deskripsi error…" aria-label="Cari error">
+      <select id="filter-error-sumber" aria-label="Filter sumber error">
+        <option value="">Semua sumber</option>
+      </select>
+      <select id="filter-error-status" aria-label="Filter status error">
+        <option value="">Semua status</option>
+      </select>
+    </div>
     <div id="list-error"></div>
   </section>
 
@@ -320,14 +340,17 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 09. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 10. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
       <p class="hint">Memeriksa versi terbaru, membersihkan cache lama, lalu memuat ulang aplikasi. Pengaturan dan langganan notifikasi tidak terpengaruh.</p>
       <details>
         <summary>Riwayat versi</summary>
-        <p><strong>Versi 09</strong> — 22 Desember 2026, 14.41 WIB. Tombol Perbarui
+        <p><strong>Versi 10</strong> — 22 Desember 2026, 18.33 WIB. Tema satu tombol
+        bergilir, scrollbar disembunyikan, pencarian dan filter pada daftar tugas
+        dan error, serta perangkat tujuan setiap tugas dapat diubah dari kartunya.</p>
+      <p><strong>Versi 09</strong> — 22 Desember 2026, 14.41 WIB. Tombol Perbarui
         aplikasi dan pemeriksaan versi terbaru otomatis setiap aplikasi dibuka.</p>
       <p><strong>Versi 08</strong> — 22 Desember 2026, 14.38 WIB. Langganan notifikasi
         diperbarui otomatis setiap aplikasi dibuka.</p>
@@ -425,12 +448,16 @@ function terapkanTema(pilihan) {
   document.documentElement.setAttribute('data-theme-pilihan', pilihan);
   var meta = $('meta-theme');
   if (meta) meta.setAttribute('content', gelap ? '#000000' : '#ffffff');
-  document.querySelectorAll('[data-tema]').forEach(function (b) {
-    b.classList.toggle('active', b.getAttribute('data-tema') === pilihan);
-  });
+  var tombolTema = $('btn-tema');
+  if (tombolTema) {
+    tombolTema.textContent = pilihan === 'terang' ? '☀️ Terang'
+      : pilihan === 'gelap' ? '🌙 Gelap' : '🖥️ Sistem';
+  }
 }
-document.querySelectorAll('[data-tema]').forEach(function (b) {
-  b.addEventListener('click', function () { terapkanTema(b.getAttribute('data-tema')); });
+$('btn-tema').addEventListener('click', function () {
+  var urutan = ['terang', 'gelap', 'sistem'];
+  var sekarang = document.documentElement.getAttribute('data-theme-pilihan') || 'sistem';
+  terapkanTema(urutan[(urutan.indexOf(sekarang) + 1) % urutan.length]);
 });
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
   if (document.documentElement.getAttribute('data-theme-pilihan') === 'sistem') {
@@ -544,6 +571,7 @@ function muatData(diam) {
     data.error = Array.isArray(json.error) ? json.error : [];
     data.perangkat = Array.isArray(json.perangkat) ? json.perangkat : [];
     renderPilihanPerangkat();
+    segarkanFilter();
     renderTugas();
     renderError();
   }).catch(function (err) {
@@ -587,6 +615,20 @@ function perangkatTerpilih() {
 }
 document.addEventListener('change', function (e) {
   var el = e.target;
+  if (el && el.closest && el.closest('.editor-perangkat')) {
+    var wadahEditor = el.closest('.editor-perangkat');
+    var semuaEditor = wadahEditor.querySelector('input[data-editor-semua]');
+    var kotakEditor = wadahEditor.querySelectorAll('input[data-editor-perangkat]');
+    if (el === semuaEditor && semuaEditor.checked) {
+      kotakEditor.forEach(function (k) { k.checked = false; });
+    } else if (el !== semuaEditor && el.checked) {
+      semuaEditor.checked = false;
+    }
+    var adaEditor = false;
+    kotakEditor.forEach(function (k) { if (k.checked) adaEditor = true; });
+    if (!adaEditor) semuaEditor.checked = true;
+    return;
+  }
   if (!el || !el.closest || !el.closest('#t-perangkat-list')) return;
   var wadah = $('t-perangkat-list');
   var semua = $('t-perangkat-semua');
@@ -606,6 +648,56 @@ function catatPerangkatSaya(status) {
     .catch(function () { /* pencatatan gagal tidak mengganggu notifikasi */ });
 }
 
+/* ---------- Pencarian & filter ---------- */
+function isiDropdownFilter(id, labelSemua, nilaiUnik) {
+  var el = $(id);
+  if (!el) return;
+  var terpilih = el.value;
+  var html = '<option value="">' + esc(labelSemua) + '</option>';
+  nilaiUnik.forEach(function (v) {
+    html += '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+  });
+  el.innerHTML = html;
+  el.value = nilaiUnik.indexOf(terpilih) >= 0 ? terpilih : '';
+}
+function unikDari(list, ambil) {
+  var peta = {};
+  list.forEach(function (item) {
+    var v = ambil(item);
+    if (v) peta[v] = true;
+  });
+  return Object.keys(peta).sort();
+}
+function segarkanFilter() {
+  isiDropdownFilter('filter-tugas-status', 'Semua status',
+    unikDari(data.tugas, function (t) { return String(t.status || '').toLowerCase(); }));
+  var perangkat = {};
+  data.tugas.forEach(function (t) {
+    if (!t.perangkat) perangkat['Semua perangkat'] = true;
+    String(t.perangkat || '').split(',').forEach(function (n) {
+      n = n.trim(); if (n) perangkat[n] = true;
+    });
+  });
+  isiDropdownFilter('filter-tugas-perangkat', 'Semua perangkat',
+    Object.keys(perangkat).sort());
+  isiDropdownFilter('filter-tugas-pengulangan', 'Semua pengulangan',
+    unikDari(data.tugas, function (t) { return String(t.pengulangan || 'sekali').toLowerCase(); }));
+  isiDropdownFilter('filter-error-sumber', 'Semua sumber',
+    unikDari(data.error, function (e) { return String(e.sumber || ''); }));
+  isiDropdownFilter('filter-error-status', 'Semua status',
+    unikDari(data.error, function (e) { return String(e.status || 'baru').toLowerCase(); }));
+}
+['cari-tugas', 'filter-tugas-status', 'filter-tugas-perangkat', 'filter-tugas-pengulangan']
+  .forEach(function (id) {
+    $(id).addEventListener('input', renderTugas);
+    $(id).addEventListener('change', renderTugas);
+  });
+['cari-error', 'filter-error-sumber', 'filter-error-status']
+  .forEach(function (id) {
+    $(id).addEventListener('input', renderError);
+    $(id).addEventListener('change', renderError);
+  });
+
 /* ---------- Render Tugas ---------- */
 function renderTugas() {
   var list = data.tugas.slice().sort(function (a, b) {
@@ -615,6 +707,26 @@ function renderTugas() {
   });
   if (!list.length) {
     $('list-tugas').innerHTML = '<div class="empty">Belum ada tugas terjadwal.<br>Tambahkan tugas pertama melalui formulir di bawah ini.</div>';
+    return;
+  }
+  var kataTugas = String($('cari-tugas').value || '').trim().toLowerCase();
+  var fStatus = $('filter-tugas-status').value;
+  var fPerangkat = $('filter-tugas-perangkat').value;
+  var fPengulangan = $('filter-tugas-pengulangan').value;
+  list = list.filter(function (t) {
+    if (kataTugas && (String(t.judul || '') + ' ' + String(t.keterangan || ''))
+        .toLowerCase().indexOf(kataTugas) < 0) return false;
+    if (fStatus && String(t.status || '').toLowerCase() !== fStatus) return false;
+    if (fPerangkat) {
+      if (fPerangkat === 'Semua perangkat') { if (t.perangkat) return false; }
+      else if (String(t.perangkat || '').split(',').map(function (n) { return n.trim(); })
+          .indexOf(fPerangkat) < 0) return false;
+    }
+    if (fPengulangan && String(t.pengulangan || 'sekali').toLowerCase() !== fPengulangan) return false;
+    return true;
+  });
+  if (!list.length) {
+    $('list-tugas').innerHTML = '<div class="empty">Tidak ada tugas yang cocok dengan pencarian atau filter.</div>';
     return;
   }
   $('list-tugas').innerHTML = list.map(function (t) {
@@ -633,7 +745,9 @@ function renderTugas() {
     html += '<button type="button" class="' + (aktif ? 'warning' : 'success') + '" data-aksi-tugas="toggle" data-id="' + esc(t.id) + '" data-aktif="' + (aktif ? '1' : '0') + '">' +
       (aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
       '<button type="button" class="danger" data-aksi-tugas="hapus" data-id="' + esc(t.id) + '">Hapus</button>' +
-      '</div></article>';
+      '<button type="button" data-aksi-tugas="perangkat" data-id="' + esc(t.id) +
+      '" data-perangkat="' + esc(t.perangkat || '') + '">Ubah perangkat</button>' +
+      '</div><div class="editor-perangkat" id="editor-' + esc(t.id) + '" hidden></div></article>';
     return html;
   }).join('');
 }
@@ -643,6 +757,21 @@ function renderError() {
   var list = data.error.slice().reverse(); // terbaru dulu
   if (!list.length) {
     $('list-error').innerHTML = '<div class="empty">Belum ada laporan error. Semua berjalan aman.</div>';
+    return;
+  }
+  var kataError = String($('cari-error').value || '').trim().toLowerCase();
+  var fSumber = $('filter-error-sumber').value;
+  var fStatusError = $('filter-error-status').value;
+  list = list.filter(function (e) {
+    if (kataError && (String(e.sumber || '') + ' ' + String(e.kode || '') + ' ' +
+        String(e.pesan || '') + ' ' + String(e.detail || ''))
+        .toLowerCase().indexOf(kataError) < 0) return false;
+    if (fSumber && String(e.sumber || '') !== fSumber) return false;
+    if (fStatusError && String(e.status || 'baru').toLowerCase() !== fStatusError) return false;
+    return true;
+  });
+  if (!list.length) {
+    $('list-error').innerHTML = '<div class="empty">Tidak ada error yang cocok dengan pencarian atau filter.</div>';
     return;
   }
   $('list-error').innerHTML = list.map(function (e) {
@@ -683,6 +812,49 @@ document.addEventListener('click', function (ev) {
       api({ aksi: 'tugas_ubah', id: idT, perubahan: { aktif: aktifBaru } })
         .then(function () { toast(aktifBaru ? 'Tugas diaktifkan.' : 'Tugas dinonaktifkan.'); return muatData(); })
         .catch(function (err) { toast('Gagal mengubah tugas: ' + err.message, true); btnTugas.disabled = false; });
+    } else if (btnTugas.getAttribute('data-aksi-tugas') === 'perangkat') {
+      var editor = $('editor-' + idT);
+      if (!editor.hidden) { editor.hidden = true; editor.innerHTML = ''; return; }
+      var terpilih = String(btnTugas.getAttribute('data-perangkat') || '')
+        .split(',').map(function (n) { return n.trim(); }).filter(Boolean);
+      var htmlEditor = '<p class="hint">Perangkat tujuan notifikasi tugas ini:</p>' +
+        '<div class="device-list">' +
+        '<label><input type="checkbox" data-editor-semua' +
+        (terpilih.length ? '' : ' checked') + '> 📱 Semua Perangkat</label>';
+      data.perangkat.forEach(function (d) {
+        if (d && d.nama) {
+          htmlEditor += '<label><input type="checkbox" data-editor-perangkat="' +
+            esc(d.nama) + '"' + (terpilih.indexOf(d.nama) >= 0 ? ' checked' : '') +
+            '> 📱 ' + esc(d.nama) + '</label>';
+        }
+      });
+      htmlEditor += '</div><div class="actions">' +
+        '<button type="button" class="primary" data-aksi-tugas="simpan-perangkat" data-id="' +
+        esc(idT) + '">Simpan perangkat</button>' +
+        '<button type="button" data-aksi-tugas="batal-perangkat" data-id="' +
+        esc(idT) + '">Batal</button></div>';
+      editor.innerHTML = htmlEditor;
+      editor.hidden = false;
+    } else if (btnTugas.getAttribute('data-aksi-tugas') === 'batal-perangkat') {
+      var editorBatal = $('editor-' + idT);
+      editorBatal.hidden = true; editorBatal.innerHTML = '';
+    } else if (btnTugas.getAttribute('data-aksi-tugas') === 'simpan-perangkat') {
+      var editorSimpan = $('editor-' + idT);
+      var namaBaru = [];
+      editorSimpan.querySelectorAll('input[data-editor-perangkat]:checked')
+        .forEach(function (el) { namaBaru.push(el.getAttribute('data-editor-perangkat')); });
+      btnTugas.disabled = true;
+      api({ aksi: 'tugas_ubah', id: idT, perubahan: { perangkat: namaBaru.join(', ') } })
+        .then(function () {
+          toast(namaBaru.length
+            ? 'Perangkat tujuan diubah ke ' + namaBaru.join(' + ') + '.'
+            : 'Perangkat tujuan diubah ke Semua perangkat.');
+          return muatData();
+        })
+        .catch(function (err) {
+          toast('Gagal mengubah perangkat: ' + err.message, true);
+          btnTugas.disabled = false;
+        });
     } else if (btnTugas.getAttribute('data-aksi-tugas') === 'hapus') {
       if (!confirm('Hapus tugas ini?')) return;
       btnTugas.disabled = true;

@@ -3,6 +3,18 @@
 Semua perubahan penting pada Aplikasi Notifikasi PWA dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## [Versi 10] — 22 Desember 2026, 18.33 WIB
+
+### Diubah
+
+- Pilihan tema menjadi satu tombol yang bergilir Terang, Gelap, Sistem.
+- Scrollbar halaman disembunyikan.
+
+### Ditambah
+
+- Pencarian dan filter dropdown pada daftar tugas dan error.
+- Perangkat tujuan setiap tugas dapat diubah dari kartunya.
+
 ## [Versi 09] — 22 Desember 2026, 14.41 WIB
 
 ### Ditambah
