@@ -187,8 +187,11 @@
   }
   #box-tambah-tugas summary::-webkit-details-marker{display:none}
   /* Pemilih jadwal buatan sendiri */
-  .cepat{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
-  .cepat button{padding:8px 12px;border-radius:999px;font-size:.9rem}
+  .cepat{display:flex;flex-wrap:nowrap;gap:8px;margin:6px 0 10px;
+    overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .cepat::-webkit-scrollbar{display:none}
+  .cepat button{padding:8px 12px;border-radius:999px;font-size:.9rem;
+    white-space:nowrap;flex:0 0 auto}
   #t-jadwal-tampil{width:100%;text-align:left;background:var(--input)}
   #jadwal-modal{
     position:fixed;inset:0;z-index:45;display:none;align-items:center;
@@ -252,6 +255,7 @@
       <select id="filter-tugas-pengulangan" aria-label="Filter pengulangan tugas">
         <option value="">Semua pengulangan</option>
       </select>
+      <button type="button" id="reset-filter-tugas">Reset filter</button>
     </div>
     <div id="list-tugas"></div>
 
@@ -265,8 +269,12 @@
         <label>Jadwal *</label>
         <div class="cepat">
           <button type="button" class="info" data-cepat="5">+5 menit</button>
+          <button type="button" class="info" data-cepat="30">+30 menit</button>
           <button type="button" class="info" data-cepat="60">+1 jam</button>
-          <button type="button" class="info" data-cepat="besok">Besok 08.00</button>
+          <button type="button" class="info" data-cepat="360">+6 jam</button>
+          <button type="button" class="info" data-cepat="besok8">Besok 08.00</button>
+          <button type="button" class="info" data-cepat="besok12">Besok 12.00</button>
+          <button type="button" class="info" data-cepat="besok18">Besok 18.00</button>
         </div>
         <button type="button" id="t-jadwal-tampil">🗓️ Pilih tanggal &amp; jam…</button>
         <input id="t-jadwal" type="hidden">
@@ -288,7 +296,10 @@
           <input id="t-aktif" type="checkbox" checked>
           <label for="t-aktif">Aktif</label>
         </div>
-        <button type="submit" class="primary" id="btn-simpan-tugas">Simpan tugas</button>
+        <div class="actions">
+          <button type="submit" class="primary" id="btn-simpan-tugas">Simpan tugas</button>
+          <button type="button" class="danger" id="btn-tutup-tambah">Tutup</button>
+        </div>
       </form>
     </details>
   </section>
@@ -307,6 +318,7 @@
       <select id="filter-error-status" aria-label="Filter status error">
         <option value="">Semua status</option>
       </select>
+      <button type="button" id="reset-filter-error">Reset filter</button>
     </div>
     <div id="list-error"></div>
   </section>
@@ -340,14 +352,18 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 10. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 11. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
       <p class="hint">Memeriksa versi terbaru, membersihkan cache lama, lalu memuat ulang aplikasi. Pengaturan dan langganan notifikasi tidak terpengaruh.</p>
       <details>
         <summary>Riwayat versi</summary>
-        <p><strong>Versi 10</strong> — 22 Desember 2026, 18.33 WIB. Tema satu tombol
+        <p><strong>Versi 11</strong> — 22 Desember 2026, 18.44 WIB. Tombol Reset filter,
+        opsi filter perangkat tidak dobel, popup loading langsung di semua tombol
+        aksi, tombol Tutup pada formulir Tambah tugas, dan rekomendasi jadwal
+        cepat lebih banyak dalam satu baris geser.</p>
+      <p><strong>Versi 10</strong> — 22 Desember 2026, 18.33 WIB. Tema satu tombol
         bergilir, scrollbar disembunyikan, pencarian dan filter pada daftar tugas
         dan error, serta perangkat tujuan setiap tugas dapat diubah dari kartunya.</p>
       <p><strong>Versi 09</strong> — 22 Desember 2026, 14.41 WIB. Tombol Perbarui
@@ -673,7 +689,6 @@ function segarkanFilter() {
     unikDari(data.tugas, function (t) { return String(t.status || '').toLowerCase(); }));
   var perangkat = {};
   data.tugas.forEach(function (t) {
-    if (!t.perangkat) perangkat['Semua perangkat'] = true;
     String(t.perangkat || '').split(',').forEach(function (n) {
       n = n.trim(); if (n) perangkat[n] = true;
     });
@@ -692,6 +707,19 @@ function segarkanFilter() {
     $(id).addEventListener('input', renderTugas);
     $(id).addEventListener('change', renderTugas);
   });
+$('reset-filter-tugas').addEventListener('click', function () {
+  $('cari-tugas').value = '';
+  $('filter-tugas-status').value = '';
+  $('filter-tugas-perangkat').value = '';
+  $('filter-tugas-pengulangan').value = '';
+  renderTugas();
+});
+$('reset-filter-error').addEventListener('click', function () {
+  $('cari-error').value = '';
+  $('filter-error-sumber').value = '';
+  $('filter-error-status').value = '';
+  renderError();
+});
 ['cari-error', 'filter-error-sumber', 'filter-error-status']
   .forEach(function (id) {
     $(id).addEventListener('input', renderError);
@@ -718,8 +746,7 @@ function renderTugas() {
         .toLowerCase().indexOf(kataTugas) < 0) return false;
     if (fStatus && String(t.status || '').toLowerCase() !== fStatus) return false;
     if (fPerangkat) {
-      if (fPerangkat === 'Semua perangkat') { if (t.perangkat) return false; }
-      else if (String(t.perangkat || '').split(',').map(function (n) { return n.trim(); })
+      if (String(t.perangkat || '').split(',').map(function (n) { return n.trim(); })
           .indexOf(fPerangkat) < 0) return false;
     }
     if (fPengulangan && String(t.pengulangan || 'sekali').toLowerCase() !== fPengulangan) return false;
@@ -809,9 +836,10 @@ document.addEventListener('click', function (ev) {
     if (btnTugas.getAttribute('data-aksi-tugas') === 'toggle') {
       var aktifBaru = btnTugas.getAttribute('data-aktif') !== '1';
       btnTugas.disabled = true;
+      tampilLoading(aktifBaru ? 'Mengaktifkan tugas…' : 'Menonaktifkan tugas…');
       api({ aksi: 'tugas_ubah', id: idT, perubahan: { aktif: aktifBaru } })
         .then(function () { toast(aktifBaru ? 'Tugas diaktifkan.' : 'Tugas dinonaktifkan.'); return muatData(); })
-        .catch(function (err) { toast('Gagal mengubah tugas: ' + err.message, true); btnTugas.disabled = false; });
+        .catch(function (err) { sembunyiLoading(); toast('Gagal mengubah tugas: ' + err.message, true); btnTugas.disabled = false; });
     } else if (btnTugas.getAttribute('data-aksi-tugas') === 'perangkat') {
       var editor = $('editor-' + idT);
       if (!editor.hidden) { editor.hidden = true; editor.innerHTML = ''; return; }
@@ -844,6 +872,7 @@ document.addEventListener('click', function (ev) {
       editorSimpan.querySelectorAll('input[data-editor-perangkat]:checked')
         .forEach(function (el) { namaBaru.push(el.getAttribute('data-editor-perangkat')); });
       btnTugas.disabled = true;
+      tampilLoading('Menyimpan perangkat tujuan…');
       api({ aksi: 'tugas_ubah', id: idT, perubahan: { perangkat: namaBaru.join(', ') } })
         .then(function () {
           toast(namaBaru.length
@@ -852,15 +881,17 @@ document.addEventListener('click', function (ev) {
           return muatData();
         })
         .catch(function (err) {
+          sembunyiLoading();
           toast('Gagal mengubah perangkat: ' + err.message, true);
           btnTugas.disabled = false;
         });
     } else if (btnTugas.getAttribute('data-aksi-tugas') === 'hapus') {
       if (!confirm('Hapus tugas ini?')) return;
       btnTugas.disabled = true;
+      tampilLoading('Menghapus tugas…');
       api({ aksi: 'tugas_hapus', id: idT })
         .then(function () { toast('Tugas dihapus.'); return muatData(); })
-        .catch(function (err) { toast('Gagal menghapus tugas: ' + err.message, true); btnTugas.disabled = false; });
+        .catch(function (err) { sembunyiLoading(); toast('Gagal menghapus tugas: ' + err.message, true); btnTugas.disabled = false; });
     }
     return;
   }
@@ -869,9 +900,10 @@ document.addEventListener('click', function (ev) {
   if (btnError) {
     var statusBaru = btnError.getAttribute('data-aksi-error');
     btnError.disabled = true;
+    tampilLoading('Mengubah status error…');
     api({ aksi: 'error_status', id: btnError.getAttribute('data-id'), status: statusBaru })
       .then(function () { toast('Error ditandai ' + statusBaru + '.'); return muatData(); })
-      .catch(function (err) { toast('Gagal mengubah status error: ' + err.message, true); btnError.disabled = false; });
+      .catch(function (err) { sembunyiLoading(); toast('Gagal mengubah status error: ' + err.message, true); btnError.disabled = false; });
   }
 });
 
@@ -973,9 +1005,9 @@ document.querySelectorAll('[data-cepat]').forEach(function (b) {
   b.addEventListener('click', function () {
     var pilihan = b.getAttribute('data-cepat');
     var d = new Date();
-    if (pilihan === 'besok') {
+    if (pilihan.indexOf('besok') === 0) {
       d.setDate(d.getDate() + 1);
-      d.setHours(8, 0, 0, 0);
+      d.setHours(Number(pilihan.replace('besok', '')) || 8, 0, 0, 0);
     } else {
       d = new Date(d.getTime() + Number(pilihan) * 60000);
       d.setSeconds(0, 0);
@@ -987,6 +1019,9 @@ document.querySelectorAll('[data-cepat]').forEach(function (b) {
 tampilJadwalTerpilih();
 
 /* ---------- Tambah tugas ---------- */
+$('btn-tutup-tambah').addEventListener('click', function () {
+  $('box-tambah-tugas').open = false;
+});
 $('form-tugas').addEventListener('submit', function (ev) {
   ev.preventDefault();
   if (!kunci()) { toast('Isi kunci akses di Pengaturan terlebih dahulu.', true); tampilTab('pengaturan'); return; }
@@ -1003,6 +1038,7 @@ $('form-tugas').addEventListener('submit', function (ev) {
   };
   var btn = $('btn-simpan-tugas');
   btn.disabled = true; btn.textContent = 'Menyimpan…';
+  tampilLoading('Menyimpan tugas…');
   api({ aksi: 'tugas_tambah', tugas: tugas }).then(function () {
     toast('Tugas tersimpan. Notifikasinya akan dikirim sesuai jadwal.');
     $('form-tugas').reset();
@@ -1013,6 +1049,7 @@ $('form-tugas').addEventListener('submit', function (ev) {
     $('box-tambah-tugas').open = false;
     return muatData();
   }).catch(function (err) {
+    sembunyiLoading();
     toast('Gagal menyimpan tugas: ' + err.message, true);
   }).then(function () {
     btn.disabled = false; btn.textContent = 'Simpan tugas';

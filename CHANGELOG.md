@@ -3,6 +3,19 @@
 Semua perubahan penting pada Aplikasi Notifikasi PWA dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## [Versi 11] — 22 Desember 2026, 18.44 WIB
+
+### Ditambah
+
+- Tombol Reset filter pada daftar tugas dan error.
+- Tombol Tutup pada formulir Tambah tugas.
+- Rekomendasi jadwal cepat lebih banyak dalam satu baris geser.
+
+### Diperbaiki
+
+- Nama opsi filter perangkat tidak lagi dobel.
+- Popup loading muncul langsung saat menyimpan tugas atau perangkat.
+
 ## [Versi 10] — 22 Desember 2026, 18.33 WIB
 
 ### Diubah
