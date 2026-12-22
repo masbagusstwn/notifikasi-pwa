@@ -3,6 +3,13 @@
 Semua perubahan penting pada Aplikasi Notifikasi PWA dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## [Versi 13] — 22 Desember 2026, 19.13 WIB
+
+### Diubah
+
+- Kepala daftar tugas dan error menempel di atas saat digulir.
+- Info data terakhir diambil tampil relatif per menit.
+
 ## [Versi 12] — 22 Desember 2026, 18.57 WIB
 
 ### Diubah

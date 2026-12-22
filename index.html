@@ -234,6 +234,8 @@
   .info-waktu{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;
     font-size:.88rem;color:var(--muted)}
   .info-waktu strong{color:var(--text);font-variant-numeric:tabular-nums}
+  .kepala-daftar{position:sticky;top:0;z-index:15;background:var(--bg);
+    padding:10px 0 2px;margin:-10px 0 0}
   @media (min-width:640px){ header h1{font-size:1.9rem} }
 </style>
 </head>
@@ -255,6 +257,7 @@
 <main>
   <!-- ===== Tugas ===== -->
   <section id="panel-tugas" class="panel" aria-label="Daftar tugas">
+    <div class="kepala-daftar">
     <div class="bar">
       <h2>Tugas terjadwal</h2>
       <button type="button" class="hijau-gelap" id="btn-muat-tugas">↻ Muat ulang</button>
@@ -271,6 +274,7 @@
         <option value="">Semua pengulangan</option>
       </select>
       <button type="button" class="danger" id="reset-filter-tugas">Reset</button>
+    </div>
     </div>
     <div id="list-tugas"></div>
 
@@ -321,6 +325,7 @@
 
   <!-- ===== Error ===== -->
   <section id="panel-error" class="panel" aria-label="Daftar error">
+    <div class="kepala-daftar">
     <div class="bar">
       <h2>Laporan error</h2>
       <button type="button" class="hijau-gelap" id="btn-muat-error">↻ Muat ulang</button>
@@ -339,6 +344,7 @@
       <label><input type="checkbox" id="pilih-semua-error"> Pilih semua</label>
       <button type="button" class="danger" id="hapus-error-terpilih" disabled>
         Hapus terpilih</button>
+    </div>
     </div>
     <div id="list-error"></div>
   </section>
@@ -372,14 +378,17 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 12. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 13. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
       <p class="hint">Memeriksa versi terbaru, membersihkan cache lama, lalu memuat ulang aplikasi. Pengaturan dan langganan notifikasi tidak terpengaruh.</p>
       <details>
         <summary>Riwayat versi</summary>
-        <p><strong>Versi 12</strong> — 22 Desember 2026, 18.57 WIB. Tombol Reset merah,
+        <p><strong>Versi 13</strong> — 22 Desember 2026, 19.13 WIB. Kepala daftar tugas
+        dan error menempel di atas saat digulir, info data terakhir diambil
+        tampil relatif per menit, dan perbaikan penghapusan error massal.</p>
+      <p><strong>Versi 12</strong> — 22 Desember 2026, 18.57 WIB. Tombol Reset merah,
         dropdown Proper, error dapat dipilih dan dihapus sekaligus, popup Muat
         ulang diperbaiki, data tidak dimuat otomatis dengan jam berjalan dan info
         data terakhir, pemberitahuan kecil lebih lama, tombol Ubah perangkat
@@ -461,6 +470,22 @@
 var WORKER = 'https://notifikasi-push.mas-bagusstwn.workers.dev';
 var data = { tugas: [], error: [], perangkat: [] };
 var errorTerpilih = {};
+var waktuAmbilData = 0;
+function perbaruiInfoAmbil() {
+  if (!waktuAmbilData) return;
+  var menit = Math.floor((Date.now() - waktuAmbilData) / 60000);
+  var teks;
+  if (menit < 1) teks = 'baru saja';
+  else if (menit < 60) teks = menit + ' menit lalu';
+  else if (menit < 1440) {
+    var jam = Math.floor(menit / 60), sisa = menit % 60;
+    teks = jam + ' jam' + (sisa ? ' ' + sisa + ' menit' : '') + ' lalu';
+  } else {
+    var hari = Math.floor(menit / 1440);
+    teks = hari + ' hari lalu';
+  }
+  $('data-terakhir').textContent = 'Data terakhir diambil ' + teks;
+}
 var toastTimer = null;
 
 function $(id) { return document.getElementById(id); }
@@ -621,10 +646,8 @@ function muatData(diam) {
     segarkanFilter();
     renderTugas();
     renderError();
-    var kini = new Date();
-    $('data-terakhir').textContent = 'Data terakhir diambil: ' +
-      formatWaktu(nilaiJadwal(kini).replace('T', ' ')).replace(' WIB', '') +
-      '.' + duaDigit(kini.getSeconds()) + ' WIB';
+    waktuAmbilData = Date.now();
+    perbaruiInfoAmbil();
   }).catch(function (err) {
     var html = '<div class="notice error">Gagal memuat data: ' + esc(err.message) +
       '<br>Periksa kunci akses di Pengaturan, lalu muat ulang.</div>';
@@ -1354,6 +1377,7 @@ function perbaruiJam() {
 }
 perbaruiJam();
 setInterval(perbaruiJam, 1000);
+setInterval(perbaruiInfoAmbil, 15000);
 
 /* ---------- Mulai ---------- */
 isiFormPengaturan();
