@@ -3,6 +3,12 @@
 Semua perubahan penting pada Aplikasi Notifikasi PWA dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## [Versi 07] — 22 Desember 2026, 14.31 WIB
+
+### Diperbaiki
+
+- Parameter wajib yang kosong ditolak di semua rute dan tidak dicatat.
+
 ## [Versi 06] — 22 Desember 2026, 14.06 WIB
 
 ### Diubah
