@@ -320,10 +320,16 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 08. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 09. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <div class="row">
+        <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
+      </div>
+      <p class="hint">Memeriksa versi terbaru, membersihkan cache lama, lalu memuat ulang aplikasi. Pengaturan dan langganan notifikasi tidak terpengaruh.</p>
       <details>
         <summary>Riwayat versi</summary>
-        <p><strong>Versi 08</strong> — 22 Desember 2026, 14.38 WIB. Langganan notifikasi
+        <p><strong>Versi 09</strong> — 22 Desember 2026, 14.41 WIB. Tombol Perbarui
+        aplikasi dan pemeriksaan versi terbaru otomatis setiap aplikasi dibuka.</p>
+      <p><strong>Versi 08</strong> — 22 Desember 2026, 14.38 WIB. Langganan notifikasi
         diperbarui otomatis setiap aplikasi dibuka.</p>
       <p><strong>Versi 07</strong> — 22 Desember 2026, 14.31 WIB. Parameter wajib yang
         kosong ditolak di semua rute dan tidak dicatat.</p>
@@ -878,6 +884,41 @@ function workerPost(path, body) {
     });
   });
 }
+// Cek service worker terbaru setiap aplikasi dibuka; bila versi baru
+// mengambil alih, muat ulang sekali supaya tampilannya langsung terbaru.
+if ('serviceWorker' in navigator) {
+  var sudahMuatUlang = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (sudahMuatUlang) return;
+    sudahMuatUlang = true;
+    window.location.reload();
+  });
+  navigator.serviceWorker.getRegistration().then(function (reg) {
+    if (reg) reg.update().catch(function () { /* offline, abaikan */ });
+  }).catch(function () { /* abaikan */ });
+}
+
+$('btn-perbarui').addEventListener('click', function () {
+  var btn = this;
+  btn.disabled = true; btn.textContent = 'Memperbarui…';
+  var janji = ('serviceWorker' in navigator)
+    ? navigator.serviceWorker.getRegistration().then(function (reg) {
+        return reg ? reg.update() : null;
+      }).catch(function () { return null; })
+    : Promise.resolve(null);
+  janji.then(function () {
+    return ('caches' in window)
+      ? caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+        })
+      : null;
+  }).then(function () {
+    window.location.reload();
+  }).catch(function () {
+    window.location.reload();
+  });
+});
+
 function registrasiSW() {
   if (!('serviceWorker' in navigator)) {
     return Promise.reject(new Error('Browser ini tidak mendukung service worker.'));
