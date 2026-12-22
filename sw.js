@@ -1,11 +1,11 @@
 'use strict';
 /* Notification App — service worker
-   - Cache app shell versi notifikasi-v4
+   - Cache app shell versi notifikasi-v5
    - Navigasi network-first, fallback cache saat offline
    - Push: tampilkan notifikasi {title, body, url, tag}
    - Klik notifikasi: fokus tab yang ada atau buka url tujuan */
 
-var CACHE = 'notifikasi-v4';
+var CACHE = 'notifikasi-v5';
 var APP_SHELL = [
   './',
   './index.html',

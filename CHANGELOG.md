@@ -3,6 +3,12 @@
 Semua perubahan penting pada Aplikasi Notifikasi PWA dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## [Versi 05] — 22 Desember 2026, 14.00 WIB
+
+### Ditambah
+
+- Rute pantau data GET /data pada Worker untuk integrasi bot lain.
+
 ## [Versi 04] — 22 Desember 2026, 13.05 WIB
 
 ### Diubah
