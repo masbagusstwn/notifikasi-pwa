@@ -3,6 +3,13 @@
 Semua perubahan penting pada Aplikasi Notifikasi PWA dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## [Versi 04] — 22 Desember 2026, 13.05 WIB
+
+### Diubah
+
+- Tugas cermin yang jadwalnya hilang dari import_tugas kini ikut terhapus.
+- Kolom tanggal pada spreadsheet tampil seragam dd-MM-yyyy HH:mm.
+
 ## [Versi 03] — 22 Desember 2026, 12.49 WIB
 
 ### Ditambah
