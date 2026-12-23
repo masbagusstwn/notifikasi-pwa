@@ -446,7 +446,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 01.19 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 01.25 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -638,7 +638,7 @@ document.querySelectorAll('.tabs button').forEach(function (b) {
     if (b.getAttribute('data-tab') === 'admin' && tokenAdmin() &&
         typeof muatAdmin === 'function' && !window.adminSudahDimuat) muatAdmin();
     if (b.getAttribute('data-tab') === 'pengaturan' && !kunci()) {
-      toast('⚠️ Isi kunci akses di atas untuk melanjutkan.', false, true, true);
+      toast('Isi kunci akses di atas untuk melanjutkan.', false, true, true);
     }
   });
 });
