@@ -435,7 +435,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 00.27 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 00.31 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1695,11 +1695,22 @@ $('btn-admin-masuk').addEventListener('click', function () {
 $('btn-admin-buka').addEventListener('click', function () {
   tampilLoading('Memeriksa kode buka blokir…');
   apiAdmin('admin_buka_blokir', { kode: $('admin-kode').value })
-    .then(function () {
-      toast('Blokir dibuka. Silakan masuk lagi dengan password administrator.');
-      $('admin-blokir').hidden = true;
-      $('admin-masuk').hidden = false;
-      $('admin-status').textContent = 'Mode admin terkunci. Masuk dengan password administrator untuk membuka menu Administrator.';
+    .then(function (hasil) {
+      if (hasil && hasil.token) {
+        localStorage.setItem('notif_admin', JSON.stringify({
+          token: hasil.token, kedaluwarsa: hasil.kedaluwarsa
+        }));
+        $('admin-kode').value = '';
+        terapkanModeAdmin();
+        toast('Selamat datang di Mode Administrator. 🛡️');
+        pindahTab('admin');
+        muatAdmin();
+      } else {
+        toast('Blokir dibuka. Silakan masuk lagi dengan password administrator.');
+        $('admin-blokir').hidden = true;
+        $('admin-masuk').hidden = false;
+        $('admin-status').textContent = 'Mode admin terkunci. Masuk dengan password administrator untuk membuka menu Administrator.';
+      }
     })
     .catch(function (err) { toast('Gagal membuka blokir: ' + err.message, true); })
     .then(sembunyiLoading);
