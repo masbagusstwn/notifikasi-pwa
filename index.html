@@ -420,7 +420,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 18.50 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 18.56 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -472,9 +472,9 @@
   </section>
   <section id="panel-admin" class="panel" aria-label="Administrator">
     <div class="bar"><h2>Administrator</h2>
-      <span class="pil-izin setuju" id="pil-sesi-admin">Sesi aktif</span>
       <button type="button" class="muat" id="btn-admin-muat">Muat ulang</button>
     </div>
+    <p style="margin:0 0 12px"><span class="pil-izin setuju" id="pil-sesi-admin">Sesi aktif</span></p>
     <div id="daftar-admin"></div>
   </section>
 </main>
@@ -1535,7 +1535,8 @@ function apiAdmin(aksi, tambahan) {
 function muatAdmin() {
   var sesi = tokenAdmin();
   if (!sesi) return;
-  tampilLoading('Memuat data administrator…');
+  $('daftar-admin').innerHTML = '<div class="card"><p class="hint">Sedang memeriksa seluruh perangkat…</p></div>';
+  tampilLoading('Sedang memeriksa seluruh perangkat…');
   apiAdmin('admin_data', { token: sesi.token }).then(function (hasil) {
     var wadah = $('daftar-admin');
     wadah.innerHTML = '<div class="card"><h3>Perangkat (' +
