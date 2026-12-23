@@ -446,7 +446,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 01.33 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 01.38 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -574,6 +574,9 @@ function esc(s) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function kunci() { return (localStorage.getItem('notif_access_key') || '').trim(); }
+function kunciSah() {
+  return !!kunci() && localStorage.getItem('notif_kunci_sah') === kunci();
+}
 function namaPerangkat() { return (localStorage.getItem('notif_device_name') || '').trim(); }
 
 function toast(pesan, isError, tebal, peringatan, berhasil) {
@@ -1119,8 +1122,8 @@ $('hapus-error-terpilih').addEventListener('click', function () {
       btn.disabled = false;
     });
 });
-$('btn-muat-tugas').addEventListener('click', function () { muatData(); });
-$('btn-muat-error').addEventListener('click', function () { muatData(); });
+$('btn-muat-tugas').addEventListener('click', function () { if (!kunciSah()) { tampilTab('pengaturan'); toast('Isi kunci akses di atas untuk melanjutkan.', false, true, true); $('s-kunci').focus(); return; } muatData().catch(function () {}); });
+$('btn-muat-error').addEventListener('click', function () { if (!kunciSah()) { tampilTab('pengaturan'); toast('Isi kunci akses di atas untuk melanjutkan.', false, true, true); $('s-kunci').focus(); return; } muatData().catch(function () {}); });
 
 /* ---------- Pemilih jadwal buatan sendiri ---------- */
 var jadwalDipilih = null;   // Date yang sedang dipilih di popup
@@ -1243,7 +1246,7 @@ document.querySelectorAll('#btn-muat-tugas, #btn-muat-error, #reset-filter-tugas
   }, true);
 });
 $('box-tambah-tugas').addEventListener('click', function (ev) {
-  if (!kunci() && ev.target.closest('summary')) {
+  if (!kunciSah() && ev.target.closest('summary')) {
     ev.preventDefault();
     tampilTab('pengaturan');
     toast('Isi kunci akses di Pengaturan terlebih dahulu.', true);
@@ -1255,7 +1258,7 @@ $('btn-tutup-tambah').addEventListener('click', function () {
 });
 $('form-tugas').addEventListener('submit', function (ev) {
   ev.preventDefault();
-  if (!kunci()) { toast('Isi kunci akses di Pengaturan terlebih dahulu.', true); tampilTab('pengaturan'); return; }
+  if (!kunciSah()) { toast('Isi kunci akses di Pengaturan terlebih dahulu.', true); tampilTab('pengaturan'); return; }
   var jadwal = $('t-jadwal').value; // yyyy-MM-ddTHH:mm
   if (!jadwal) { toast('Jadwalnya belum dipilih.', true); return; }
   var tugas = {
@@ -1592,9 +1595,8 @@ function tokenAdmin() {
   return null;
 }
 function terapkanModeAdmin() {
-  var kunciSah = localStorage.getItem('notif_kunci_sah') === kunci() && !!kunci();
-  $('kartu-admin').hidden = !kunciSah;
-  $('kartu-push').hidden = !kunciSah;
+  $('kartu-admin').hidden = !kunciSah();
+  $('kartu-push').hidden = !kunciSah();
   var sesi = tokenAdmin();
   var terkunci = !sesi && localStorage.getItem('notif_admin_terkunci') === 'ya';
   $('tab-admin').hidden = !sesi;
