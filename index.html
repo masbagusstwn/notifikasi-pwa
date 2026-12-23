@@ -433,7 +433,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.56 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 19.58 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -618,7 +618,7 @@ document.querySelectorAll('.tabs button').forEach(function (b) {
   b.addEventListener('click', function () {
     tampilTab(b.getAttribute('data-tab'));
     if (b.getAttribute('data-tab') === 'admin' && tokenAdmin() &&
-        typeof muatAdmin === 'function') muatAdmin();
+        typeof muatAdmin === 'function' && !window.adminSudahDimuat) muatAdmin();
     if (b.getAttribute('data-tab') === 'pengaturan' && !kunci()) {
       toast('⚠️ Isi kunci akses di atas untuk melanjutkan.', false, true, true);
     }
@@ -1587,6 +1587,7 @@ function muatAdmin() {
   $('daftar-admin').innerHTML = '<div class="card"><p class="hint">🔄 Sedang memeriksa seluruh perangkat…</p></div>';
   tampilLoading('🔄 Sedang memeriksa seluruh perangkat…');
   apiAdmin('admin_data', { token: sesi.token }).then(function (hasil) {
+    window.adminSudahDimuat = true;
     var wadah = $('daftar-admin');
     wadah.innerHTML = '<div class="card"><h3>Perangkat (' +
       hasil.perangkat.length + ')</h3></div>' +
