@@ -433,7 +433,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.46 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 19.48 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1566,7 +1566,7 @@ function terapkanModeAdmin() {
       dua(k.getDate()) + '-' + dua(k.getMonth() + 1) + '-' + k.getFullYear() + ' ' +
       dua(k.getHours()) + ':' + dua(k.getMinutes()) + ':' + dua(k.getSeconds()) + ' WIB.';
     if (typeof perbaruiPilSesi === 'function') perbaruiPilSesi();
-    muatAdmin();
+    if ($('panel-admin').classList.contains('active')) muatAdmin();
   } else {
     $('admin-status').textContent = 'Mode admin terkunci. Masuk dengan password administrator untuk membuka menu Administrator.';
     if ($('panel-admin').classList.contains('active')) tampilTab('pengaturan');
