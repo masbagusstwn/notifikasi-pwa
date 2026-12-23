@@ -446,7 +446,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 01.28 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 01.29 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -744,6 +744,7 @@ function muatData(diam) {
       '<br>Periksa kunci akses di Pengaturan, lalu muat ulang.</div>';
     $('list-tugas').innerHTML = html;
     $('list-error').innerHTML = html;
+    throw err;
   }).then(function () {
     sedangMemuat = false;
     terakhirMuat = Date.now();
