@@ -617,6 +617,8 @@ function tampilTab(nama) {
 document.querySelectorAll('.tabs button').forEach(function (b) {
   b.addEventListener('click', function () {
     tampilTab(b.getAttribute('data-tab'));
+    if (b.getAttribute('data-tab') === 'admin' && tokenAdmin() &&
+        typeof muatAdmin === 'function') muatAdmin();
     if (b.getAttribute('data-tab') === 'pengaturan' && !kunci()) {
       toast('⚠️ Isi kunci akses di atas untuk melanjutkan.', false, true, true);
     }
