@@ -167,6 +167,7 @@
   #toast.show{display:block}
   #toast.tebal{font-weight:700}
   #toast.peringatan{font-weight:700;border-color:#f59e0b;color:#f59e0b}
+  #toast.berhasil{font-weight:700;border-color:#22c55e;color:#22c55e}
   #toast.error{border-color:var(--red);color:var(--red);font-weight:700}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   .kolom-mata{position:relative}
@@ -433,7 +434,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.58 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 22.39 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -563,10 +564,10 @@ function esc(s) {
 function kunci() { return (localStorage.getItem('notif_access_key') || '').trim(); }
 function namaPerangkat() { return (localStorage.getItem('notif_device_name') || '').trim(); }
 
-function toast(pesan, isError, tebal, peringatan) {
+function toast(pesan, isError, tebal, peringatan, berhasil) {
   var el = $('toast');
-  el.textContent = isError ? '❗ ' + pesan : pesan;
-  el.className = 'show' + (isError ? ' error' : '') + (tebal ? ' tebal' : '') + (peringatan ? ' peringatan' : '');
+  el.innerHTML = (isError ? '❗ ' : berhasil ? '✅ ' : '') + pesan;
+  el.className = 'show' + (isError ? ' error' : '') + (tebal ? ' tebal' : '') + (peringatan ? ' peringatan' : '') + (berhasil ? ' berhasil' : '');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { el.className = ''; }, isError ? 9000 : 6000);
 }
@@ -1610,7 +1611,7 @@ function muatAdmin() {
       b.addEventListener('click', function () {
         tampilLoading('Mengirim tes ke ' + b.getAttribute('data-tes-admin') + '…');
         apiAdmin('admin_tes_perangkat', { token: sesi.token, nama: b.getAttribute('data-tes-admin') })
-          .then(function () { toast('Tes terkirim ke ' + b.getAttribute('data-tes-admin') + '.'); })
+          .then(function () { toast('Tes terkirim ke <strong>' + b.getAttribute('data-tes-admin') + '.' + '</strong>.', false, false, false, true); })
           .catch(function (err) { toast('Tes gagal: ' + err.message, true); })
           .then(sembunyiLoading);
       });
