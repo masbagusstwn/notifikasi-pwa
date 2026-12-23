@@ -435,7 +435,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 01.11 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 01.14 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1690,8 +1690,10 @@ $('btn-admin-masuk').addEventListener('click', function () {
       }));
       $('admin-password').value = '';
       toast('Selamat datang di Mode Administrator. 🛡️');
+      window.adminSudahDimuat = false;
       terapkanModeAdmin();
       tampilTab('admin');
+      muatAdmin();
     })
     .catch(function (err) {
       var sisa = err.data && typeof err.data.sisa === 'number' ? err.data.sisa : null;
@@ -1725,6 +1727,7 @@ $('btn-admin-buka').addEventListener('click', function () {
         $('admin-kode').value = '';
         terapkanModeAdmin();
         toast('Selamat datang di Mode Administrator. 🛡️');
+        window.adminSudahDimuat = false;
         tampilTab('admin');
         muatAdmin();
       } else {
