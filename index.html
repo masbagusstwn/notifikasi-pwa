@@ -1238,6 +1238,7 @@ $('form-pengaturan').addEventListener('submit', function (ev) {
   localStorage.setItem('notif_access_key', $('s-kunci').value.trim());
   localStorage.setItem('notif_device_name', $('s-perangkat').value.trim());
   toast('Pengaturan tersimpan di perangkat ini.');
+  if (typeof terapkanModeAdmin === 'function') terapkanModeAdmin();
   perbaruiStatusNotifikasi();
   muatData();
 });
