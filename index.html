@@ -420,7 +420,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 18.48 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 18.50 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1520,6 +1520,7 @@ function terapkanModeAdmin() {
     $('admin-blokir').hidden = true;
     $('admin-status').textContent = 'Mode admin aktif sampai ' +
       new Date(sesi.kedaluwarsa).toLocaleString('id-ID') + '.';
+    if (typeof perbaruiPilSesi === 'function') perbaruiPilSesi();
     muatAdmin();
   } else {
     $('admin-status').textContent = 'Mode admin terkunci. Masuk dengan password administrator untuk membuka menu Administrator.';
