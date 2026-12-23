@@ -446,7 +446,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 01.30 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 01.32 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -687,6 +687,7 @@ function ajakanPengaturan() {
 }
 
 var sedangMemuat = false;
+var janjiMuat = null;
 var terakhirMuat = 0;
 function tampilLoading(teks) {
   $('loading-text').textContent = teks || 'Memuat data…';
@@ -709,11 +710,11 @@ function muatData(diam) {
     $('list-error').innerHTML = ajakanPengaturan();
     return Promise.resolve();
   }
-  if (sedangMemuat) {
+  if (sedangMemuat && janjiMuat) {
     // Muat ulang manual saat pemuatan lain masih berjalan: popup tetap
-    // ditampilkan supaya kliknya terasa diterima.
+    // ditampilkan supaya kliknya terasa diterima, dan hasilnya ditunggu.
     if (!diam) tampilLoading('Memuat tugas dan error…');
-    return Promise.resolve();
+    return janjiMuat;
   }
   sedangMemuat = true;
   // Muatan pertama: kerangka kartu. Muat ulang: daftar lama tetap terlihat
@@ -729,7 +730,7 @@ function muatData(diam) {
     $('btn-muat-tugas').disabled = true;
     $('btn-muat-error').disabled = true;
   }
-  return api({ aksi: 'data' }).then(function (json) {
+  janjiMuat = api({ aksi: 'data' }).then(function (json) {
     data.tugas = Array.isArray(json.tugas) ? json.tugas : [];
     data.error = Array.isArray(json.error) ? json.error : [];
     data.perangkat = Array.isArray(json.perangkat) ? json.perangkat : [];
@@ -752,6 +753,7 @@ function muatData(diam) {
     $('btn-muat-tugas').disabled = false;
     $('btn-muat-error').disabled = false;
   });
+  return janjiMuat;
 }
 
 /* ---------- Daftar perangkat terdaftar ---------- */
