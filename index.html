@@ -421,7 +421,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.05 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 19.06 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1548,9 +1548,10 @@ function muatAdmin() {
           (d.status === 'aktif'
             ? '<span class="pil-izin setuju">Aktif</span>'
             : '<span class="pil-izin tolak">Nonaktif</span>') +
-          '<br><span class="hint">Terakhir terlihat: <span class="mono">' +
-          esc(formatWaktu(d.terakhir_terlihat)) + '</span> · Push terakhir: ' +
-          '<span class="mono">' + esc(formatWaktu(d.push_terakhir)) + '</span></span></div>' +
+          '<br><span class="hint">👀 Terakhir terlihat: <span class="mono">' +
+          esc(formatWaktu(d.terakhir_terlihat)) + '</span><br>' +
+          '🔔 Push terakhir: <span class="mono">' +
+          esc(formatWaktu(d.push_terakhir)) + '</span></span></div>' +
           '<div class="actions">' +
           '<button type="button" class="info" data-tes-admin="' + esc(d.nama) + '">Tes</button>' +
           '<button type="button" class="danger" data-hapus-admin="' + esc(d.nama) + '">Hapus</button>' +
