@@ -383,7 +383,7 @@
       </div>
     </form>
 
-    <div class="card">
+    <div class="card" id="kartu-push">
       <h3>Notifikasi push</h3>
       <p class="statusline" id="status-notifikasi">Memeriksa status perangkat…</p>
       <div class="actions">
@@ -421,7 +421,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.10 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 19.16 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -603,7 +603,12 @@ function tampilTab(nama) {
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.tabs button').forEach(function (b) {
-  b.addEventListener('click', function () { tampilTab(b.getAttribute('data-tab')); });
+  b.addEventListener('click', function () {
+    tampilTab(b.getAttribute('data-tab'));
+    if (b.getAttribute('data-tab') === 'pengaturan' && !kunci()) {
+      toast('Isi kunci akses di atas untuk melanjutkan.', false, true);
+    }
+  });
 });
 window.addEventListener('hashchange', function () {
   tampilTab((location.hash || '#tugas').slice(1));
@@ -1515,6 +1520,7 @@ function tokenAdmin() {
 }
 function terapkanModeAdmin() {
   $('kartu-admin').hidden = !kunci();
+  $('kartu-push').hidden = !kunci();
   var sesi = tokenAdmin();
   $('tab-admin').hidden = !sesi;
   $('admin-masuk').hidden = !!sesi;
