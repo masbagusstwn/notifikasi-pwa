@@ -401,7 +401,7 @@
       <p class="hint" id="admin-status">Mode admin terkunci. Masuk dengan password administrator untuk membuka menu Administrator.</p>
       <div id="admin-masuk">
         <label for="admin-password">Password administrator</label>
-        <input id="admin-password" type="password" autocomplete="off" placeholder="Password administrator">
+        <input id="admin-password" type="password" autocomplete="off" placeholder="Ketik password">
         <div class="actions">
           <button type="button" class="ungu" id="btn-admin-masuk">Masuk Mode Admin</button>
         </div>
@@ -420,7 +420,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Dec 18.05 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Dec 18.06 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -472,6 +472,7 @@
   </section>
   <section id="panel-admin" class="panel" aria-label="Administrator">
     <div class="bar"><h2>Administrator</h2>
+      <span class="pil-izin setuju" id="pil-sesi-admin">Sesi aktif</span>
       <button type="button" class="muat" id="btn-admin-muat">Muat ulang</button>
     </div>
     <div id="daftar-admin"></div>
@@ -1520,8 +1521,9 @@ function terapkanModeAdmin() {
     $('admin-status').textContent = 'Mode admin aktif sampai ' +
       new Date(sesi.kedaluwarsa).toLocaleString('id-ID') + '.';
     muatAdmin();
-  } else if ($('panel-admin').classList.contains('active')) {
-    tampilTab('pengaturan');
+  } else {
+    $('admin-status').textContent = 'Mode admin terkunci. Masuk dengan password administrator untuk membuka menu Administrator.';
+    if ($('panel-admin').classList.contains('active')) tampilTab('pengaturan');
   }
 }
 function apiAdmin(aksi, tambahan) {
@@ -1575,6 +1577,12 @@ function muatAdmin() {
     toast('Data administrator gagal dimuat: ' + err.message, true);
   }).then(sembunyiLoading);
 }
+$('admin-password').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') $('btn-admin-masuk').click();
+});
+$('admin-kode').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') $('btn-admin-buka').click();
+});
 $('btn-admin-masuk').addEventListener('click', function () {
   var btn = this;
   btn.disabled = true; btn.textContent = 'Memeriksa…';
@@ -1623,7 +1631,21 @@ $('btn-admin-keluar').addEventListener('click', function () {
 $('btn-admin-muat').addEventListener('click', muatAdmin);
 terapkanModeAdmin();
 /* Sesi admin habis saat aplikasi sedang dibuka: tab hilang sendiri. */
+function perbaruiPilSesi() {
+  var sesi = tokenAdmin();
+  var pil = $('pil-sesi-admin');
+  if (!pil) return;
+  if (!sesi) { pil.textContent = 'Sesi berakhir'; return; }
+  var sisaMenit = Math.max(0, Math.round((sesi.kedaluwarsa - Date.now()) / 60000));
+  var jam = new Date(sesi.kedaluwarsa).toLocaleTimeString('id-ID',
+    { hour: '2-digit', minute: '2-digit' });
+  pil.textContent = sisaMenit > 10
+    ? '👮‍♂️ Sesi aktif, berakhir pukul ' + jam + ' WIB'
+    : '👮‍♂️ Sesi berakhir dalam ' + sisaMenit + ' menit (pukul ' + jam + ' WIB)';
+}
+perbaruiPilSesi();
 setInterval(function () {
+  perbaruiPilSesi();
   var ada = !!localStorage.getItem('notif_admin');
   if (ada && !tokenAdmin()) {
     localStorage.removeItem('notif_admin');
