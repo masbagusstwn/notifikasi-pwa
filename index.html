@@ -418,7 +418,7 @@
           <button type="button" class="danger" id="btn-admin-buka">Buka Blokir</button>
         </div>
       </div>
-      <p class="hint" style="opacity:.55;font-size:.82em;margin-top:10px"><strong>Petunjuk kecil:</strong> akhiran <span class="mono">#tes1menit</span> pada password membuat sesi hanya berlaku satu menit, untuk pengujian.</p>
+      <p class="hint" id="admin-petunjuk" style="opacity:.55;font-size:.82em;margin-top:10px"><strong>Petunjuk kecil:</strong> akhiran <span class="mono">#tes1menit</span> pada password membuat sesi hanya berlaku satu menit, untuk pengujian.</p>
       <div class="actions" id="admin-keluar-wrap" hidden>
         <button type="button" class="danger" id="btn-admin-keluar">Keluar Mode Admin</button>
       </div>
@@ -426,7 +426,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.36 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 19.41 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1549,6 +1549,7 @@ function terapkanModeAdmin() {
   $('tab-admin').hidden = !sesi;
   $('admin-masuk').hidden = !!sesi;
   $('admin-keluar-wrap').hidden = !sesi;
+  $('admin-petunjuk').hidden = !!sesi;
   if (sesi) {
     $('admin-blokir').hidden = true;
     $('admin-status').textContent = 'Mode admin aktif sampai ' +
