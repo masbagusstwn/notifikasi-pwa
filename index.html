@@ -446,7 +446,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 01.29 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 01.30 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1628,7 +1628,7 @@ function apiAdmin(aksi, tambahan) {
       localStorage.removeItem('notif_admin');
       terapkanModeAdmin();
       tampilTab('pengaturan');
-      toast('👮‍♂️ Sesi Mode Administrator telah berakhir. Silakan masuk lagi.', false, true);
+      toast('Sesi Mode Administrator telah berakhir. Silakan masuk lagi 👮‍♂️', false, true);
     }
     err.sesiBerakhir = /sesi admin tidak berlaku/i.test(err.message);
     throw err;
@@ -1724,7 +1724,7 @@ $('btn-admin-masuk').addEventListener('click', function () {
         token: hasil.token, kedaluwarsa: hasil.kedaluwarsa
       }));
       $('admin-password').value = '';
-      toast('Selamat datang di Mode Administrator. 🛡️');
+      toast('Selamat datang di Mode Administrator 🛡️');
       window.adminSudahDimuat = false;
       terapkanModeAdmin();
       tampilTab('admin');
@@ -1761,7 +1761,7 @@ $('btn-admin-buka').addEventListener('click', function () {
         }));
         $('admin-kode').value = '';
         terapkanModeAdmin();
-        toast('Selamat datang di Mode Administrator. 🛡️');
+        toast('Selamat datang di Mode Administrator 🛡️');
         window.adminSudahDimuat = false;
         tampilTab('admin');
         muatAdmin();
@@ -1806,7 +1806,7 @@ setInterval(function () {
   var ada = !!localStorage.getItem('notif_admin');
   if (ada && !tokenAdmin()) {
     localStorage.removeItem('notif_admin');
-    toast('👮‍♂️ Sesi Mode Administrator telah berakhir.', false, true);
+    toast('Sesi Mode Administrator telah berakhir 👮‍♂️', false, true);
     terapkanModeAdmin();
   }
 }, 10000);
