@@ -1621,6 +1621,15 @@ $('btn-admin-keluar').addEventListener('click', function () {
 });
 $('btn-admin-muat').addEventListener('click', muatAdmin);
 terapkanModeAdmin();
+/* Sesi admin habis saat aplikasi sedang dibuka: tab hilang sendiri. */
+setInterval(function () {
+  var ada = !!localStorage.getItem('notif_admin');
+  if (ada && !tokenAdmin()) {
+    localStorage.removeItem('notif_admin');
+    toast('Sesi Mode Administrator telah berakhir.');
+    terapkanModeAdmin();
+  }
+}, 10000);
 </script>
 </body>
 </html>
