@@ -1552,8 +1552,12 @@ function terapkanModeAdmin() {
   $('admin-petunjuk').hidden = !!sesi;
   if (sesi) {
     $('admin-blokir').hidden = true;
+    var k = new Date(sesi.kedaluwarsa);
+    function dua(n) { return (n < 10 ? '0' : '') + n; }
     $('admin-status').textContent = 'Mode admin aktif sampai ' +
-      new Date(sesi.kedaluwarsa).toLocaleString('id-ID') + '.';
+      ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][k.getDay()] + ', ' +
+      dua(k.getDate()) + '-' + dua(k.getMonth() + 1) + '-' + k.getFullYear() + ' ' +
+      dua(k.getHours()) + ':' + dua(k.getMinutes()) + ':' + dua(k.getSeconds()) + ' WIB.';
     if (typeof perbaruiPilSesi === 'function') perbaruiPilSesi();
     muatAdmin();
   } else {
