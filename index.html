@@ -273,9 +273,10 @@
   #btn-ke-atas{
     position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));
     width:52px;height:52px;border-radius:50%;z-index:50;display:none;
-    font-size:1.35rem;line-height:1;box-shadow:0 10px 26px rgba(0,0,0,.35);
+    line-height:1;box-shadow:0 10px 26px rgba(0,0,0,.35);
+    align-items:center;justify-content:center;
   }
-  #btn-ke-atas.show{display:block}
+  #btn-ke-atas.show{display:flex}
   .kepala-daftar{position:sticky;top:0;z-index:15;background:var(--bg);
     padding:10px 0 2px;margin:-10px 0 0}
   @media (min-width:640px){ header h1{font-size:1.9rem} }
@@ -452,7 +453,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 02.11 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 02.12 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -510,7 +511,7 @@
     <div id="daftar-admin"></div>
   </section>
 </main>
-<button type="button" class="primary" id="btn-ke-atas" aria-label="Kembali ke atas">⬆️</button>
+<button type="button" class="primary" id="btn-ke-atas" aria-label="Kembali ke atas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
 
 <nav class="tabs" aria-label="Tab utama">
   <button type="button" data-tab="tugas">📋 Tugas</button>
