@@ -446,7 +446,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 01.25 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 01.28 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1291,12 +1291,25 @@ function isiFormPengaturan() {
 }
 $('form-pengaturan').addEventListener('submit', function (ev) {
   ev.preventDefault();
+  if (!$('s-kunci').value.trim()) {
+    toast('Isi kunci akses terlebih dahulu.', false, true, true);
+    $('s-kunci').focus();
+    return;
+  }
+  if (!$('s-perangkat').value.trim()) {
+    toast('Isi nama perangkat terlebih dahulu.', false, true, true);
+    $('s-perangkat').focus();
+    return;
+  }
   localStorage.setItem('notif_access_key', $('s-kunci').value.trim());
   localStorage.setItem('notif_device_name', $('s-perangkat').value.trim());
-  toast('Pengaturan tersimpan di perangkat ini.');
   if (typeof terapkanModeAdmin === 'function') terapkanModeAdmin();
   perbaruiStatusNotifikasi();
-  muatData();
+  muatData().then(function () {
+    toast('Pengaturan tersimpan di perangkat ini.', false, false, false, true);
+  }).catch(function () {
+    toast('Kunci akses salah. Periksa kembali kunci aksesnya.', true);
+  });
 });
 
 /* ---------- Push notification ---------- */
