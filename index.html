@@ -426,7 +426,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.35 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 19.36 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1684,9 +1684,12 @@ function perbaruiPilSesi() {
   var sisaMenit = Math.max(0, Math.round((sesi.kedaluwarsa - Date.now()) / 60000));
   var jam = new Date(sesi.kedaluwarsa).toLocaleTimeString('id-ID',
     { hour: '2-digit', minute: '2-digit' });
+  pil.style.color = sisaMenit <= 0 ? '#dc2626' : '';
   pil.innerHTML = '<span style="font-style:normal">👮‍♂️</span> ' + (sisaMenit > 10
     ? 'Sesi aktif, berakhir pukul ' + jam + ' WIB'
-    : 'Sesi berakhir dalam ' + sisaMenit + ' menit (pukul ' + jam + ' WIB)');
+    : sisaMenit <= 0
+      ? 'Sesi akan berakhir dalam beberapa detik…'
+      : 'Sesi berakhir dalam ' + sisaMenit + ' menit (pukul ' + jam + ' WIB)');
 }
 perbaruiPilSesi();
 setInterval(function () {
