@@ -1200,7 +1200,7 @@ document.querySelectorAll('[data-cepat]').forEach(function (b) {
 tampilJadwalTerpilih();
 
 /* ---------- Tambah tugas ---------- */
-document.querySelectorAll('#btn-muat-tugas, #btn-muat-error').forEach(function (b) {
+document.querySelectorAll('#btn-muat-tugas, #btn-muat-error, #btn-reset-tugas, #btn-reset-error').forEach(function (b) {
   b.addEventListener('click', function (ev) {
     if (!kunci()) {
       ev.preventDefault();
