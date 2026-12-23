@@ -435,7 +435,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 01.01 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 01.03 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1574,7 +1574,7 @@ function terapkanModeAdmin() {
       'border-radius:999px;padding:1px 9px;white-space:nowrap">' +
       ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][k.getDay()] + ', ' +
       dua(k.getDate()) + '-' + dua(k.getMonth() + 1) + '-' + k.getFullYear() + ' ' +
-      dua(k.getHours()) + ':' + dua(k.getMinutes()) + ':' + dua(k.getSeconds()) + ' WIB</span>.';
+      dua(k.getHours()) + ':' + dua(k.getMinutes()) + ':' + dua(k.getSeconds()) + ' WIB.</span>';
     if (typeof perbaruiPilSesi === 'function') perbaruiPilSesi();
     if ($('panel-admin').classList.contains('active')) muatAdmin();
   } else if (terkunci) {
