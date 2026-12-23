@@ -452,7 +452,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 02.09 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 02.11 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -653,13 +653,13 @@ document.querySelectorAll('.tabs button').forEach(function (b) {
   });
 });
 window.addEventListener('hashchange', function () {
-  window.addEventListener('scroll', function () {
+  tampilTab((location.hash || '#tugas').slice(1));
+});
+window.addEventListener('scroll', function () {
   $('btn-ke-atas').className = 'primary' + (window.scrollY > 300 ? ' show' : '');
 }, { passive: true });
 $('btn-ke-atas').addEventListener('click', function () {
   window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-tampilTab((location.hash || '#tugas').slice(1));
 });
 
 /* ---------- Format tanggal ---------- */
