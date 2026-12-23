@@ -433,7 +433,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.51 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 19.55 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1657,7 +1657,9 @@ $('btn-admin-masuk').addEventListener('click', function () {
       tampilTab('admin');
     })
     .catch(function (err) {
-      toast('Gagal masuk mode admin: ' + err.message, true);
+      var sisa = err.data && typeof err.data.sisa === 'number' ? err.data.sisa : null;
+      toast('Gagal masuk mode admin: ' + err.message +
+        (sisa !== null ? '. Kesempatan tersisa ' + sisa + ' kali lagi.' : ''), true);
       if (/terkunci|terlalu banyak/i.test(err.message)) {
         $('admin-masuk').hidden = true;
         $('admin-blokir').hidden = false;
