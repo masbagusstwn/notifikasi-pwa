@@ -1410,7 +1410,7 @@ $('btn-cek-sehat').addEventListener('click', function () {
     });
     baris.push(adaSaya
       ? '✅ Worker <span class="izin-setuju">TELAH MENCATAT</span> perangkat "' +
-        esc(namaSaya) + '" (' + daftar.length + ' perangkat terdaftar).'
+        esc(namaSaya) + '".'
       : '⚠️ Worker <span class="izin-tolak">TIDAK MENCATAT</span> perangkat "' +
         esc(namaSaya) + '". Buka ulang aplikasi atau aktifkan ulang notifikasi.');
     var catatan = (data.perangkat || []).filter(function (d) {
