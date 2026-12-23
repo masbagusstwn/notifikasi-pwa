@@ -373,21 +373,24 @@
       <p class="statusline" id="status-notifikasi">Memeriksa status perangkat…</p>
       <div class="actions">
         <button type="button" class="primary" id="btn-aktifkan">Aktifkan notifikasi</button>
-        <button type="button" class="warning" id="btn-matikan">Matikan notifikasi</button>
+        <button type="button" class="danger" id="btn-matikan" hidden>Matikan notifikasi</button>
         <button type="button" class="info" id="btn-tes">Kirim tes</button>
+        <button type="button" class="ungu" id="btn-cek-sehat">Periksa kesehatan</button>
       </div>
+      <div id="hasil-cek-sehat"></div>
       <p class="hint" id="hint-install" hidden>Di iPhone, tambahkan dulu aplikasi ini ke Layar Utama (tombol Bagikan → Tambah ke Layar Utama), lalu buka dari ikonnya supaya notifikasi bisa aktif.</p>
     </div>
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 13. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 14. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
       <p class="hint">Memeriksa versi terbaru, membersihkan cache lama, lalu memuat ulang aplikasi. Pengaturan dan langganan notifikasi tidak terpengaruh.</p>
       <details class="riwayat">
         <summary>Riwayat versi</summary>
+        <p><strong>Versi 14</strong> — 23 Desember 2026, 14.19 WIB.<span class="deskripsi">Tombol Periksa kesehatan notifikasi tanpa mengirim push. Pemeriksaan perangkat otomatis pagi dan sore dari database dengan laporan Telegram. Tanda terima push dicatat per perangkat, termasuk kolom push terakhir di database dan API. Area aman atas iPhone diperbaiki. Tombol Aktifkan/Matikan notifikasi menjadi satu.</span></p>
         <p><strong>Versi 13</strong> — 22 Desember 2026, 19.13 WIB.<span class="deskripsi">Kepala daftar tugas
         dan error menempel di atas saat digulir, info data terakhir diambil
         tampil relatif per menit, dan perbaikan penghapusan error massal.</span></p>
@@ -1277,6 +1280,8 @@ function perbaruiStatusNotifikasi() {
   }
   langgananSaatIni().then(function (sub) {
     var izin = Notification.permission;
+    $('btn-aktifkan').hidden = !!sub;
+    $('btn-matikan').hidden = !sub;
     if (sub) {
       catatPerangkatSaya('aktif');
       // Sembuhkan sendiri: kirim ulang langganan ke Worker setiap aplikasi
@@ -1355,6 +1360,51 @@ $('btn-matikan').addEventListener('click', function () {
   });
 });
 
+$('btn-cek-sehat').addEventListener('click', function () {
+  var btn = this;
+  var wadah = $('hasil-cek-sehat');
+  btn.disabled = true; btn.textContent = 'Memeriksa…';
+  tampilLoading('Memeriksa kesehatan notifikasi…');
+  var baris = [];
+  function tambah(ok, teks) { baris.push((ok ? '✅ ' : '⚠️ ') + teks); }
+  var izin = ('Notification' in window) ? Notification.permission : 'tidak didukung';
+  tambah(izin === 'granted', 'Izin notifikasi perangkat ini: ' + izin + '.');
+  langgananSaatIni().then(function (sub) {
+    tambah(!!sub, sub
+      ? 'Langganan push perangkat ini masih ada.'
+      : 'Langganan push perangkat ini TIDAK ada. Tekan Aktifkan notifikasi.');
+    return workerPost('/devices', {});
+  }).then(function (hasil) {
+    var daftar = (hasil && hasil.devices) || [];
+    var namaSaya = namaPerangkat();
+    var adaSaya = daftar.some(function (d) {
+      return String(d.label || '').toLowerCase() === String(namaSaya).toLowerCase();
+    });
+    tambah(adaSaya, adaSaya
+      ? 'Worker masih mencatat perangkat "' + namaSaya + '" (' +
+        daftar.length + ' perangkat terdaftar).'
+      : 'Worker TIDAK mencatat perangkat "' + namaSaya +
+        '". Buka ulang aplikasi atau aktifkan ulang notifikasi.');
+    var catatan = (data.perangkat || []).filter(function (d) {
+      return String(d.nama || '').toLowerCase() === String(namaSaya).toLowerCase();
+    })[0];
+    if (catatan && catatan.terakhir_terlihat) {
+      tambah(true, 'Terakhir terlihat aktif: ' +
+        formatWaktu(catatan.terakhir_terlihat) + '.');
+    }
+    wadah.innerHTML = '<p class="hint" style="white-space:pre-line">' +
+      esc(baris.join('\n')) + '</p>';
+    toast('Pemeriksaan selesai, tanpa mengirim notifikasi.');
+  }).catch(function (err) {
+    tambah(false, 'Worker tidak bisa dihubungi: ' + err.message);
+    wadah.innerHTML = '<p class="hint" style="white-space:pre-line">' +
+      esc(baris.join('\n')) + '</p>';
+    toast('Pemeriksaan menemukan masalah.', true);
+  }).then(function () {
+    sembunyiLoading();
+    btn.disabled = false; btn.textContent = 'Periksa kesehatan';
+  });
+});
 $('btn-tes').addEventListener('click', function () {
   var btn = this;
   if (!kunci()) { toast('Isi kunci akses untuk melanjutkan.', true); return; }

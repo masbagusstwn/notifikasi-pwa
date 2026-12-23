@@ -1,11 +1,11 @@
 'use strict';
 /* Notification App — service worker
-   - Cache app shell versi notifikasi-v13
+   - Cache app shell versi notifikasi-v14
    - Navigasi network-first, fallback cache saat offline
    - Push: tampilkan notifikasi {title, body, url, tag}
    - Klik notifikasi: fokus tab yang ada atau buka url tujuan */
 
-var CACHE = 'notifikasi-v13';
+var CACHE = 'notifikasi-v14';
 var APP_SHELL = [
   './',
   './index.html',
@@ -93,7 +93,14 @@ self.addEventListener('push', function (event) {
     renotify: true,
     data: { url: data.url || './' }
   };
-  event.waitUntil(self.registration.showNotification(title, options));
+  var janji = [self.registration.showNotification(title, options)];
+  // Tanda terima: laporkan ke Worker bahwa push benar-benar sampai
+  // dan ditampilkan perangkat ini. Gagal melapor tidak mengganggu
+  // notifikasinya.
+  if (data.ack) {
+    janji.push(fetch(data.ack, { method: 'POST' }).catch(function () {}));
+  }
+  event.waitUntil(Promise.all(janji));
 });
 
 self.addEventListener('notificationclick', function (event) {

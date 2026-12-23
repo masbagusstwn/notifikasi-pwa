@@ -3,6 +3,21 @@
 Semua perubahan penting pada Aplikasi Notifikasi PWA dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## [Versi 14] — 23 Desember 2026, 14.19 WIB
+
+### Ditambah
+
+- Pemeriksaan kesehatan notifikasi tanpa mengirim push.
+- Pemeriksaan kesehatan perangkat otomatis dari database, pagi
+  sekitar 07.00 laporan Telegram selalu terkirim dan sore sekitar
+  19.00 hanya bila ada perangkat bermasalah, diformat tabel rich
+  lewat sendRichMessage.
+- Tanda terima push per perangkat, kolom push_terakhir di database
+  dan terbaca lewat API data.
+- Perbaikan area aman atas pada iPhone.
+- Tombol notifikasi menjadi satu: Aktifkan biru saat belum aktif,
+  Matikan merah saat sudah aktif.
+
 ## [Versi 13] — 22 Desember 2026, 19.13 WIB
 
 ### Diubah
