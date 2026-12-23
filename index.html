@@ -419,7 +419,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 18.00 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Dec 18.03 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1535,9 +1535,9 @@ function muatAdmin() {
   apiAdmin('admin_data', { token: sesi.token }).then(function (hasil) {
     var wadah = $('daftar-admin');
     wadah.innerHTML = '<div class="card"><h3>Perangkat (' +
-      hasil.perangkat.length + ')</h3>' +
+      hasil.perangkat.length + ')</h3></div>' +
       hasil.perangkat.map(function (d) {
-        return '<div class="row" style="justify-content:space-between;align-items:center">' +
+        return '<div class="card"><div class="row" style="justify-content:space-between;align-items:center">' +
           '<div><strong>' + esc(d.nama) + '</strong> ' +
           (d.status === 'aktif'
             ? '<span class="pil-izin setuju">Aktif</span>'
@@ -1548,8 +1548,8 @@ function muatAdmin() {
           '<div class="actions">' +
           '<button type="button" class="info" data-tes-admin="' + esc(d.nama) + '">Tes</button>' +
           '<button type="button" class="danger" data-hapus-admin="' + esc(d.nama) + '">Hapus</button>' +
-          '</div></div>';
-      }).join('') + '</div>';
+          '</div></div></div>';
+      }).join('');
     wadah.querySelectorAll('[data-tes-admin]').forEach(function (b) {
       b.addEventListener('click', function () {
         tampilLoading('Mengirim tes ke ' + b.getAttribute('data-tes-admin') + '…');
