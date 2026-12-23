@@ -434,7 +434,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 22.39 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 22.40 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1611,7 +1611,7 @@ function muatAdmin() {
       b.addEventListener('click', function () {
         tampilLoading('Mengirim tes ke ' + b.getAttribute('data-tes-admin') + '…');
         apiAdmin('admin_tes_perangkat', { token: sesi.token, nama: b.getAttribute('data-tes-admin') })
-          .then(function () { toast('Tes terkirim ke <strong>' + b.getAttribute('data-tes-admin') + '.' + '</strong>.', false, false, false, true); })
+          .then(function () { toast('Tes terkirim ke <strong>' + b.getAttribute('data-tes-admin') + '</strong>.', false, false, false, true); })
           .catch(function (err) { toast('Tes gagal: ' + err.message, true); })
           .then(sembunyiLoading);
       });
