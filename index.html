@@ -1385,7 +1385,7 @@ $('btn-cek-sehat').addEventListener('click', function () {
   var baris = [];
   function tambah(ok, teks) { baris.push((ok ? '✅ ' : '⚠️ ') + teks); }
   var izin = ('Notification' in window) ? Notification.permission : 'tidak didukung';
-  tambah(izin === 'granted', 'Izin notifikasi perangkat ini: ' + izin + '.');
+  tambah(izin === 'granted', 'Izin notifikasi perangkat ini: ' + (izin === 'granted' ? 'Disetujui' : izin === 'denied' ? 'Ditolak' : 'Belum diminta') + '.');
   langgananSaatIni().then(function (sub) {
     tambah(!!sub, sub
       ? 'Langganan push perangkat ini masih ada.'
