@@ -435,7 +435,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 00.54 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 00.56 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1559,8 +1559,10 @@ function terapkanModeAdmin() {
   $('kartu-admin').hidden = !kunci();
   $('kartu-push').hidden = !kunci();
   var sesi = tokenAdmin();
+  var terkunci = !sesi && localStorage.getItem('notif_admin_terkunci') === 'ya';
   $('tab-admin').hidden = !sesi;
-  $('admin-masuk').hidden = !!sesi;
+  $('admin-masuk').hidden = !!sesi || terkunci;
+  $('admin-blokir').hidden = !terkunci;
   $('admin-keluar-wrap').hidden = !sesi;
   $('admin-petunjuk').hidden = !!sesi;
   if (sesi) {
@@ -1573,6 +1575,9 @@ function terapkanModeAdmin() {
       dua(k.getHours()) + ':' + dua(k.getMinutes()) + ':' + dua(k.getSeconds()) + ' WIB.';
     if (typeof perbaruiPilSesi === 'function') perbaruiPilSesi();
     if ($('panel-admin').classList.contains('active')) muatAdmin();
+  } else if (terkunci) {
+    $('admin-status').textContent = 'Mode admin terkunci. Masukkan kode buka blokir yang dikirim ke Telegram.';
+    if ($('panel-admin').classList.contains('active')) tampilTab('pengaturan');
   } else {
     $('admin-status').textContent = 'Mode admin terkunci. Masuk dengan password administrator untuk membuka menu Administrator.';
     if ($('panel-admin').classList.contains('active')) tampilTab('pengaturan');
@@ -1668,7 +1673,8 @@ $('btn-admin-masuk').addEventListener('click', function () {
   tampilLoading('Memeriksa password administrator…');
   apiAdmin('admin_masuk', { password: $('admin-password').value })
     .then(function (hasil) {
-      localStorage.setItem('notif_admin', JSON.stringify({
+      localStorage.removeItem('notif_admin_terkunci');
+        localStorage.setItem('notif_admin', JSON.stringify({
         token: hasil.token, kedaluwarsa: hasil.kedaluwarsa
       }));
       $('admin-password').value = '';
@@ -1682,6 +1688,7 @@ $('btn-admin-masuk').addEventListener('click', function () {
         ? 'Password salah' + (sisa !== null ? ', sisa ' + sisa + ' kesempatan.' : '.')
         : 'Gagal masuk mode admin: ' + err.message, true);
       if (/terkunci|terlalu banyak/i.test(err.message)) {
+        localStorage.setItem('notif_admin_terkunci', 'ya');
         $('admin-masuk').hidden = true;
         $('admin-blokir').hidden = false;
         $('admin-status').textContent = 'Mode admin terkunci. Masukkan kode buka blokir yang dikirim ke Telegram.';
@@ -1700,6 +1707,7 @@ $('btn-admin-buka').addEventListener('click', function () {
   apiAdmin('admin_buka_blokir', { kode: $('admin-kode').value })
     .then(function (hasil) {
       if (hasil && hasil.token) {
+        localStorage.removeItem('notif_admin_terkunci');
         localStorage.setItem('notif_admin', JSON.stringify({
           token: hasil.token, kedaluwarsa: hasil.kedaluwarsa
         }));
