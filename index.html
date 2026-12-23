@@ -1307,8 +1307,12 @@ $('form-pengaturan').addEventListener('submit', function (ev) {
   if (typeof terapkanModeAdmin === 'function') terapkanModeAdmin();
   perbaruiStatusNotifikasi();
   muatData().then(function () {
+    localStorage.setItem('notif_kunci_sah', kunci());
+    if (typeof terapkanModeAdmin === 'function') terapkanModeAdmin();
     toast('Pengaturan tersimpan di perangkat ini.', false, false, false, true);
   }).catch(function () {
+    localStorage.removeItem('notif_kunci_sah');
+    if (typeof terapkanModeAdmin === 'function') terapkanModeAdmin();
     toast('Kunci akses salah. Periksa kembali kunci aksesnya.', true);
   });
 });
@@ -1586,8 +1590,9 @@ function tokenAdmin() {
   return null;
 }
 function terapkanModeAdmin() {
-  $('kartu-admin').hidden = !kunci();
-  $('kartu-push').hidden = !kunci();
+  var kunciSah = localStorage.getItem('notif_kunci_sah') === kunci() && !!kunci();
+  $('kartu-admin').hidden = !kunciSah;
+  $('kartu-push').hidden = !kunciSah;
   var sesi = tokenAdmin();
   var terkunci = !sesi && localStorage.getItem('notif_admin_terkunci') === 'ya';
   $('tab-admin').hidden = !sesi;
