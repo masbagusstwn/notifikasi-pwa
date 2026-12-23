@@ -170,6 +170,7 @@
   #toast.berhasil{font-weight:700;border-color:#22c55e;color:#22c55e}
   #toast.error{border-color:var(--red);color:var(--red);font-weight:700}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  button[data-salin]{font-weight:800 !important}
   .kolom-mata{position:relative}
   .kolom-mata input{padding-right:48px}
   .btn-mata{position:absolute;right:6px;top:50%;transform:translateY(-50%);
@@ -422,9 +423,9 @@
       <div class="hint" id="admin-petunjuk" style="opacity:.55;font-size:.82em;margin-top:10px">
         <strong>Petunjuk kecil:</strong> akhiran pada password untuk pengujian sesi:
         <ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:6px">
-          <li><button type="button" class="mono" data-salin="#tes1menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit;font-weight:700 !important"><strong>#tes1menit</strong></button> — sesi satu menit</li>
-          <li><button type="button" class="mono" data-salin="#tes9menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit;font-weight:700 !important"><strong>#tes9menit</strong></button> — sesi sembilan menit</li>
-          <li><button type="button" class="mono" data-salin="#tes90menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit;font-weight:700 !important"><strong>#tes90menit</strong></button> — sesi sembilan puluh menit</li>
+          <li><button type="button" class="mono" data-salin="#tes1menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit;font-weight:700 !important">#tes1menit</button> — sesi satu menit</li>
+          <li><button type="button" class="mono" data-salin="#tes9menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit;font-weight:700 !important">#tes9menit</button> — sesi sembilan menit</li>
+          <li><button type="button" class="mono" data-salin="#tes90menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit;font-weight:700 !important">#tes90menit</button> — sesi sembilan puluh menit</li>
         </ul>
       </div>
       <div class="actions" id="admin-keluar-wrap" hidden>
@@ -434,7 +435,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 00.19 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 00.21 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1638,11 +1639,11 @@ document.querySelectorAll('[data-salin]').forEach(function (b) {
       navigator.clipboard.writeText(teks).then(function () {
         if (b.dataset.salinTimer) clearTimeout(Number(b.dataset.salinTimer));
         var asli = teks;
-        b.innerHTML = '<strong>✓ Disalin</strong>';
+        b.textContent = '✓ Disalin';
         b.style.color = '#22c55e';
         b.style.borderColor = '#22c55e';
         b.dataset.salinTimer = setTimeout(function () {
-          b.innerHTML = '<strong>' + asli + '</strong>';
+          b.textContent = asli;
           b.style.color = '';
           b.style.borderColor = 'rgba(148,163,184,.45)';
         }, 1500);
