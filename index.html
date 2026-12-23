@@ -154,6 +154,10 @@
   html[data-theme="gelap"] .pil-izin.setuju{background:#14532d;color:#bbf7d0}
   html[data-theme="gelap"] .pil-izin.tolak{background:#7f1d1d;color:#fecaca}
   html[data-theme="gelap"] .pil-izin.tunggu{background:#78350f;color:#fde68a}
+  .izin-setuju{font-weight:700;color:#16a34a}
+  .izin-tolak{font-weight:700;color:#dc2626}
+  html[data-theme="gelap"] .izin-setuju{color:#4ade80}
+  html[data-theme="gelap"] .izin-tolak{color:#f87171}
   #toast{
     position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));
     max-width:728px;margin:0 auto;z-index:60;display:none;
@@ -1385,7 +1389,11 @@ $('btn-cek-sehat').addEventListener('click', function () {
   var baris = [];
   function tambah(ok, teks) { baris.push((ok ? '✅ ' : '⚠️ ') + teks); }
   var izin = ('Notification' in window) ? Notification.permission : 'tidak didukung';
-  tambah(izin === 'granted', 'Izin notifikasi perangkat ini: ' + (izin === 'granted' ? 'Disetujui' : izin === 'denied' ? 'Ditolak' : 'Belum diminta'));
+  baris.push((izin === 'granted' ? '✅ ' : '⚠️ ') +
+    'Izin notifikasi perangkat ini: <span class="' +
+    (izin === 'granted' ? 'izin-setuju' : 'izin-tolak') + '">' +
+    (izin === 'granted' ? 'Disetujui' : izin === 'denied' ? 'Ditolak' : 'Belum diminta') +
+    '</span>');
   langgananSaatIni().then(function (sub) {
     tambah(!!sub, sub
       ? 'Langganan push perangkat ini masih ada.'
@@ -1410,12 +1418,12 @@ $('btn-cek-sehat').addEventListener('click', function () {
         formatWaktu(catatan.terakhir_terlihat) + '.');
     }
     wadah.innerHTML = '<p class="hint" style="white-space:pre-line">' +
-      esc(baris.join('\n')) + '</p>';
+      baris.map(function (b, i) { return i === 0 ? b : esc(b); }).join('\n') + '</p>';
     toast('Pemeriksaan selesai, tanpa mengirim notifikasi.');
   }).catch(function (err) {
     tambah(false, 'Worker tidak bisa dihubungi: ' + err.message);
     wadah.innerHTML = '<p class="hint" style="white-space:pre-line">' +
-      esc(baris.join('\n')) + '</p>';
+      baris.map(function (b, i) { return i === 0 ? b : esc(b); }).join('\n') + '</p>';
     toast('Pemeriksaan menemukan masalah.', true);
   }).then(function () {
     sembunyiLoading();
