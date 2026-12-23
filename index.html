@@ -434,7 +434,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 00.03 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 00.10 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1640,10 +1640,12 @@ document.querySelectorAll('[data-salin]').forEach(function (b) {
         var asli = teks;
         b.textContent = '✓ Disalin';
         b.style.color = '#22c55e';
+        b.style.fontWeight = '700';
         b.style.borderColor = '#22c55e';
         b.dataset.salinTimer = setTimeout(function () {
           b.textContent = asli;
           b.style.color = '';
+          b.style.fontWeight = '';
           b.style.borderColor = 'rgba(148,163,184,.45)';
         }, 1500);
       }).catch(function () { toast('Gagal menyalin.', true); });
