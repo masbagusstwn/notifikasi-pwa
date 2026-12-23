@@ -425,7 +425,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.29 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 19.30 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1200,7 +1200,7 @@ document.querySelectorAll('[data-cepat]').forEach(function (b) {
 tampilJadwalTerpilih();
 
 /* ---------- Tambah tugas ---------- */
-document.querySelectorAll('#btn-muat-tugas, #btn-muat-error, #btn-reset-tugas, #btn-reset-error').forEach(function (b) {
+document.querySelectorAll('#btn-muat-tugas, #btn-muat-error, #reset-filter-tugas, #reset-filter-error').forEach(function (b) {
   b.addEventListener('click', function (ev) {
     if (!kunci()) {
       ev.preventDefault();
