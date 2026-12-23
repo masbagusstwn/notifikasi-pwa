@@ -312,9 +312,7 @@
       <button type="button" class="danger" id="reset-filter-tugas">Reset</button>
     </div>
     </div>
-    <div id="list-tugas"></div>
-
-    <details class="card" id="box-tambah-tugas">
+<details class="card" id="box-tambah-tugas">
       <summary>＋ Tambah tugas</summary>
       <form id="form-tugas">
         <label for="t-judul">Judul tugas *</label>
@@ -357,6 +355,8 @@
         </div>
       </form>
     </details>
+    <div id="list-tugas"></div>
+
   </section>
 
   <!-- ===== Error ===== -->
@@ -446,7 +446,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 01.43 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 01.52 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -893,7 +893,7 @@ function renderTugas() {
     return String(a.jadwal || '').localeCompare(String(b.jadwal || ''));
   });
   if (!list.length) {
-    $('list-tugas').innerHTML = '<div class="empty">Belum ada tugas terjadwal.<br>Tambahkan tugas pertama melalui formulir di bawah ini.</div>';
+    $('list-tugas').innerHTML = '<div class="empty">Belum ada tugas terjadwal.<br>Tambahkan tugas pertama melalui formulir di atas ini.</div>';
     return;
   }
   var kataTugas = String($('cari-tugas').value || '').trim().toLowerCase();
