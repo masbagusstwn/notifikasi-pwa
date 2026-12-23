@@ -168,6 +168,10 @@
   #toast.tebal{font-weight:700}
   #toast.error{border-color:var(--red);color:var(--red);font-weight:700}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .kolom-mata{position:relative}
+  .kolom-mata input{padding-right:48px}
+  .btn-mata{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    background:transparent;border:0;font-size:1.15rem;cursor:pointer;padding:6px}
   /* Popup loading: tampil saat data dimuat/dimuat ulang */
   #loading{
     position:fixed;inset:0;z-index:40;display:none;
@@ -373,7 +377,7 @@
 
     <form class="card" id="form-pengaturan">
       <label for="s-kunci">Kunci akses</label>
-      <input id="s-kunci" type="password" autocomplete="off" placeholder="Kunci akses aplikasi ini">
+      <div class="kolom-mata"><input id="s-kunci" type="password" autocomplete="off" placeholder="Kunci akses aplikasi ini"><button type="button" class="btn-mata" data-mata="s-kunci" aria-label="Lihat kunci akses">👁️</button></div>
       <p class="hint">Gunakan kunci yang sama dengan yang terpasang di Worker dan Apps Script. Kunci ini hanya disimpan di perangkat ini.</p>
       <label for="s-perangkat">Nama perangkat</label>
       <input id="s-perangkat" maxlength="60" placeholder="Mis. iPhone / Laptop">
@@ -401,7 +405,7 @@
       <p class="hint" id="admin-status">Mode admin terkunci. Masuk dengan password administrator untuk membuka menu Administrator.</p>
       <div id="admin-masuk">
         <label for="admin-password">Password administrator</label>
-        <input id="admin-password" type="password" autocomplete="off" placeholder="Ketik password">
+        <div class="kolom-mata"><input id="admin-password" type="password" autocomplete="off" placeholder="Ketik password"><button type="button" class="btn-mata" data-mata="admin-password" aria-label="Lihat password">👁️</button></div>
         <div class="actions">
           <button type="button" class="ungu" id="btn-admin-masuk">Masuk Mode Admin</button>
         </div>
@@ -421,7 +425,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.17 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 19.21 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1589,6 +1593,15 @@ function muatAdmin() {
     toast('Data administrator gagal dimuat: ' + err.message, true);
   }).then(sembunyiLoading);
 }
+document.querySelectorAll('[data-mata]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var kolom = $(b.getAttribute('data-mata'));
+    var lihat = kolom.type === 'password';
+    kolom.type = lihat ? 'text' : 'password';
+    b.textContent = lihat ? '🙈' : '👁️';
+    kolom.focus();
+  });
+});
 $('admin-password').addEventListener('keydown', function (e) {
   if (e.key === 'Enter') $('btn-admin-masuk').click();
 });
