@@ -1297,8 +1297,10 @@ function workerPost(path, body) {
   }).then(function (res) {
     return res.json().catch(function () { return null; }).then(function (json) {
       if (!res.ok || !json || json.ok === false) {
-        throw new Error((json && (json.error || json.message)) ||
+        var galat = new Error((json && (json.error || json.message)) ||
           ('Worker menjawab ' + res.status + '.'));
+        galat.data = json;
+        throw galat;
       }
       return json;
     });
