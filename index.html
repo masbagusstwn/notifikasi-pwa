@@ -415,7 +415,7 @@
       </div>
       <div id="admin-blokir" hidden>
         <label for="admin-kode">Kode buka blokir dari Telegram</label>
-        <input id="admin-kode" inputmode="numeric" autocomplete="off" placeholder="6 digit kode">
+        <input id="admin-kode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6 digit kode">
         <div class="actions">
           <button type="button" class="danger" id="btn-admin-buka">Buka Blokir</button>
         </div>
@@ -435,7 +435,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 00.43 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 00.54 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1691,6 +1691,9 @@ $('btn-admin-masuk').addEventListener('click', function () {
       sembunyiLoading();
       btn.disabled = false; btn.textContent = 'Masuk Mode Admin';
     });
+});
+$('admin-kode').addEventListener('input', function () {
+  this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
 });
 $('btn-admin-buka').addEventListener('click', function () {
   tampilLoading('Memeriksa kode buka blokir…');
