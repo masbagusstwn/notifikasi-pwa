@@ -433,7 +433,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.48 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 19.51 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1541,7 +1541,7 @@ if ('serviceWorker' in navigator) {
   });
 }
 perbaruiStatusNotifikasi();
-muatData();
+muatData($('panel-pengaturan').classList.contains('active'));
 
 /* ---------- Mode Administrator ---------- */
 function tokenAdmin() {
