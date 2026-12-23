@@ -165,6 +165,7 @@
     border-radius:14px;padding:13px 16px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.25);
   }
   #toast.show{display:block}
+  #toast.tebal{font-weight:700}
   #toast.error{border-color:var(--red);color:var(--red);font-weight:700}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   /* Popup loading: tampil saat data dimuat/dimuat ulang */
@@ -419,7 +420,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Dec 18.03 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Dec 18.05 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -548,10 +549,10 @@ function esc(s) {
 function kunci() { return (localStorage.getItem('notif_access_key') || '').trim(); }
 function namaPerangkat() { return (localStorage.getItem('notif_device_name') || '').trim(); }
 
-function toast(pesan, isError) {
+function toast(pesan, isError, tebal) {
   var el = $('toast');
   el.textContent = isError ? '❗ ' + pesan : pesan;
-  el.className = 'show' + (isError ? ' error' : '');
+  el.className = 'show' + (isError ? ' error' : '') + (tebal ? ' tebal' : '');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { el.className = ''; }, isError ? 9000 : 6000);
 }
@@ -1626,7 +1627,7 @@ setInterval(function () {
   var ada = !!localStorage.getItem('notif_admin');
   if (ada && !tokenAdmin()) {
     localStorage.removeItem('notif_admin');
-    toast('Sesi Mode Administrator telah berakhir.');
+    toast('👮‍♂️ Sesi Mode Administrator telah berakhir.', false, true);
     terapkanModeAdmin();
   }
 }, 10000);
