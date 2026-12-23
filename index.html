@@ -421,7 +421,7 @@
       </div>
       <div class="hint" id="admin-petunjuk" style="opacity:.55;font-size:.82em;margin-top:10px">
         <strong>Petunjuk kecil:</strong> akhiran pada password untuk pengujian sesi:
-        <ul style="margin:4px 0 0;padding-left:18px">
+        <ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:6px">
           <li><button type="button" class="mono" data-salin="#tes1menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit">#tes1menit</button> — sesi satu menit</li>
           <li><button type="button" class="mono" data-salin="#tes9menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit">#tes9menit</button> — sesi sembilan menit</li>
           <li><button type="button" class="mono" data-salin="#tes90menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit">#tes90menit</button> — sesi sembilan puluh menit</li>
@@ -434,7 +434,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 00.00 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 00.02 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1389,10 +1389,10 @@ function perbaruiStatusNotifikasi() {
       }
       el.innerHTML = '✅ Notifikasi aktif untuk perangkat "<strong>' +
         esc(namaPerangkat() || '(belum diberi nama)') + '</strong>' +
-        '".<br>Izin notifikasi perangkat: ' + pilIzin(izin);
+        '". <span style="white-space:nowrap">Izin notifikasi perangkat: ' + pilIzin(izin) + '</span>';
     } else {
-      el.innerHTML = 'Notifikasi belum aktif di perangkat ini.<br>Izin notifikasi perangkat: ' +
-        pilIzin(izin) +
+      el.innerHTML = 'Notifikasi belum aktif di perangkat ini. ' +
+        '<span style="white-space:nowrap">Izin notifikasi perangkat: ' + pilIzin(izin) + '</span>' +
         (kunci() ? '' : ' Isi kunci akses di atas untuk melanjutkan.');
     }
   }).catch(function (err) {
