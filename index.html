@@ -270,6 +270,12 @@
   .riwayat p{margin:14px 0}
   .riwayat .deskripsi{display:block;margin-top:2px;color:var(--muted);
     padding-left:1.2em;text-indent:0;white-space:normal}
+  #btn-ke-atas{
+    position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));
+    width:52px;height:52px;border-radius:50%;z-index:50;display:none;
+    font-size:1.35rem;line-height:1;box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  #btn-ke-atas.show{display:block}
   .kepala-daftar{position:sticky;top:0;z-index:15;background:var(--bg);
     padding:10px 0 2px;margin:-10px 0 0}
   @media (min-width:640px){ header h1{font-size:1.9rem} }
@@ -356,7 +362,6 @@
       </form>
     </details>
     <div id="list-tugas"></div>
-    <div class="card"><button type="button" class="primary" id="btn-tambah-bawah" style="width:100%">＋ Tambah tugas</button></div>
 
   </section>
 
@@ -447,7 +452,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 02.04 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 02.06 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -505,6 +510,7 @@
     <div id="daftar-admin"></div>
   </section>
 </main>
+<button type="button" class="primary" id="btn-ke-atas" aria-label="Kembali ke atas">⬆️</button>
 
 <nav class="tabs" aria-label="Tab utama">
   <button type="button" data-tab="tugas">📋 Tugas</button>
@@ -647,7 +653,13 @@ document.querySelectorAll('.tabs button').forEach(function (b) {
   });
 });
 window.addEventListener('hashchange', function () {
-  tampilTab((location.hash || '#tugas').slice(1));
+  window.addEventListener('scroll', function () {
+  $('btn-ke-atas').className = 'primary' + (window.scrollY > 600 ? ' show' : '');
+}, { passive: true });
+$('btn-ke-atas').addEventListener('click', function () {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+tampilTab((location.hash || '#tugas').slice(1));
 });
 
 /* ---------- Format tanggal ---------- */
@@ -1253,18 +1265,6 @@ $('box-tambah-tugas').addEventListener('click', function (ev) {
     toast('Isi kunci akses di Pengaturan terlebih dahulu.', true);
     $('s-kunci').focus();
   }
-});
-$('btn-tambah-bawah').addEventListener('click', function () {
-  if (!kunciSah()) {
-    tampilTab('pengaturan');
-    toast('Isi kunci akses di Pengaturan terlebih dahulu.', true);
-    $('s-kunci').focus();
-    return;
-  }
-  var box = $('box-tambah-tugas');
-  box.open = true;
-  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('t-judul').focus();
 });
 $('btn-tutup-tambah').addEventListener('click', function () {
   $('box-tambah-tugas').open = false;
