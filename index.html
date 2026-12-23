@@ -1312,9 +1312,9 @@ function perbaruiStatusNotifikasi() {
       }
       el.innerHTML = '✅ Notifikasi aktif untuk perangkat "' +
         esc(namaPerangkat() || '(belum diberi nama)') +
-        '". Izin browser: ' + pilIzin(izin);
+        '". Izin notifikasi perangkat: ' + pilIzin(izin);
     } else {
-      el.innerHTML = 'Notifikasi belum aktif di perangkat ini. Izin browser: ' +
+      el.innerHTML = 'Notifikasi belum aktif di perangkat ini. Izin notifikasi perangkat: ' +
         pilIzin(izin) +
         (kunci() ? '' : ' Isi kunci akses di atas untuk melanjutkan.');
     }
@@ -1382,6 +1382,7 @@ $('btn-matikan').addEventListener('click', function () {
 });
 
 $('btn-cek-sehat').addEventListener('click', function () {
+  perbaruiStatusNotifikasi();
   var btn = this;
   var wadah = $('hasil-cek-sehat');
   btn.disabled = true; btn.textContent = 'Memeriksa…';
