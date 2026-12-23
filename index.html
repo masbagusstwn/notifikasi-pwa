@@ -434,7 +434,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 23.59 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 00.00 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1389,9 +1389,9 @@ function perbaruiStatusNotifikasi() {
       }
       el.innerHTML = '✅ Notifikasi aktif untuk perangkat "<strong>' +
         esc(namaPerangkat() || '(belum diberi nama)') + '</strong>' +
-        '". Izin notifikasi perangkat: ' + pilIzin(izin);
+        '".<br>Izin notifikasi perangkat: ' + pilIzin(izin);
     } else {
-      el.innerHTML = 'Notifikasi belum aktif di perangkat ini. Izin notifikasi perangkat: ' +
+      el.innerHTML = 'Notifikasi belum aktif di perangkat ini.<br>Izin notifikasi perangkat: ' +
         pilIzin(izin) +
         (kunci() ? '' : ' Isi kunci akses di atas untuk melanjutkan.');
     }
