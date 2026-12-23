@@ -1236,7 +1236,7 @@ tampilJadwalTerpilih();
 /* ---------- Tambah tugas ---------- */
 document.querySelectorAll('#btn-muat-tugas, #btn-muat-error, #reset-filter-tugas, #reset-filter-error').forEach(function (b) {
   b.addEventListener('click', function (ev) {
-    if (!kunci()) {
+    if (!kunciSah()) {
       ev.preventDefault();
       ev.stopImmediatePropagation();
       tampilTab('pengaturan');
