@@ -435,7 +435,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 01.03 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 01.09 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1588,7 +1588,15 @@ function terapkanModeAdmin() {
 function apiAdmin(aksi, tambahan) {
   var body = { aksi: aksi };
   Object.keys(tambahan || {}).forEach(function (k) { body[k] = tambahan[k]; });
-  return workerPost('/api', body);
+  return workerPost('/api', body).catch(function (err) {
+    if (/sesi admin tidak berlaku/i.test(err.message)) {
+      localStorage.removeItem('notif_admin');
+      terapkanModeAdmin();
+      tampilTab('pengaturan');
+      toast('👮‍♂️ Sesi Mode Administrator telah berakhir. Silakan masuk lagi.', false, true);
+    }
+    throw err;
+  });
 }
 function muatAdmin() {
   var sesi = tokenAdmin();
