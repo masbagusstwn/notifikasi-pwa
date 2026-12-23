@@ -418,7 +418,14 @@
           <button type="button" class="danger" id="btn-admin-buka">Buka Blokir</button>
         </div>
       </div>
-      <p class="hint" id="admin-petunjuk" style="opacity:.55;font-size:.82em;margin-top:10px"><strong>Petunjuk kecil:</strong> akhiran <span class="mono">#tes1menit</span> pada password membuat sesi hanya berlaku satu menit, untuk pengujian.</p>
+      <div class="hint" id="admin-petunjuk" style="opacity:.55;font-size:.82em;margin-top:10px">
+        <strong>Petunjuk kecil:</strong> akhiran pada password untuk pengujian sesi:
+        <ul style="margin:4px 0 0;padding-left:18px">
+          <li><span class="mono">#tes1menit</span> — sesi satu menit</li>
+          <li><span class="mono">#tes9menit</span> — sesi sembilan menit</li>
+          <li><span class="mono">#tes90menit</span> — sesi sembilan puluh menit</li>
+        </ul>
+      </div>
       <div class="actions" id="admin-keluar-wrap" hidden>
         <button type="button" class="danger" id="btn-admin-keluar">Keluar Mode Admin</button>
       </div>
@@ -426,7 +433,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.44 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 19.46 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
