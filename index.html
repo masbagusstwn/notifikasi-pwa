@@ -1312,8 +1312,8 @@ function perbaruiStatusNotifikasi() {
         workerPost('/subscribe', { sub: sub.toJSON(), label: namaPerangkat() })
           .catch(function () { /* diam saja, dicoba lagi saat dibuka berikutnya */ });
       }
-      el.innerHTML = '✅ Notifikasi aktif untuk perangkat "' +
-        esc(namaPerangkat() || '(belum diberi nama)') +
+      el.innerHTML = '✅ Notifikasi aktif untuk perangkat "<strong>' +
+        esc(namaPerangkat() || '(belum diberi nama)') + '</strong>' +
         '". Izin notifikasi perangkat: ' + pilIzin(izin);
     } else {
       el.innerHTML = 'Notifikasi belum aktif di perangkat ini. Izin notifikasi perangkat: ' +
