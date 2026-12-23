@@ -421,7 +421,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 23 Des 19.00 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 23 Des 19.03 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -475,7 +475,7 @@
     <div class="bar"><h2>Administrator</h2>
       <button type="button" class="muat" id="btn-admin-muat">Muat ulang</button>
     </div>
-    <p style="margin:0 0 12px"><span class="pil-izin setuju" id="pil-sesi-admin">Sesi aktif</span></p>
+    <p class="hint" style="margin:0 0 12px;font-style:italic" id="pil-sesi-admin">Sesi aktif</p>
     <div id="daftar-admin"></div>
   </section>
 </main>
@@ -1536,8 +1536,8 @@ function apiAdmin(aksi, tambahan) {
 function muatAdmin() {
   var sesi = tokenAdmin();
   if (!sesi) return;
-  $('daftar-admin').innerHTML = '<div class="card"><p class="hint">Sedang memeriksa seluruh perangkat…</p></div>';
-  tampilLoading('Sedang memeriksa seluruh perangkat…');
+  $('daftar-admin').innerHTML = '<div class="card"><p class="hint">🔄 Sedang memeriksa seluruh perangkat…</p></div>';
+  tampilLoading('🔄 Sedang memeriksa seluruh perangkat…');
   apiAdmin('admin_data', { token: sesi.token }).then(function (hasil) {
     var wadah = $('daftar-admin');
     wadah.innerHTML = '<div class="card"><h3>Perangkat (' +
@@ -1642,9 +1642,9 @@ function perbaruiPilSesi() {
   var sisaMenit = Math.max(0, Math.round((sesi.kedaluwarsa - Date.now()) / 60000));
   var jam = new Date(sesi.kedaluwarsa).toLocaleTimeString('id-ID',
     { hour: '2-digit', minute: '2-digit' });
-  pil.textContent = sisaMenit > 10
-    ? '👮‍♂️ Sesi aktif, berakhir pukul ' + jam + ' WIB'
-    : '👮‍♂️ Sesi berakhir dalam ' + sisaMenit + ' menit (pukul ' + jam + ' WIB)';
+  pil.innerHTML = '<span style="font-style:normal">👮‍♂️</span> ' + (sisaMenit > 10
+    ? 'Sesi aktif, berakhir pukul ' + jam + ' WIB'
+    : 'Sesi berakhir dalam ' + sisaMenit + ' menit (pukul ' + jam + ' WIB)');
 }
 perbaruiPilSesi();
 setInterval(function () {
