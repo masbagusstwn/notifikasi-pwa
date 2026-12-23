@@ -395,15 +395,38 @@
       <p class="hint" id="hint-install" hidden>Di iPhone, tambahkan dulu aplikasi ini ke Layar Utama (tombol Bagikan → Tambah ke Layar Utama), lalu buka dari ikonnya supaya notifikasi bisa aktif.</p>
     </div>
 
+    <div class="card" id="kartu-admin">
+      <h3>Mode Administrator</h3>
+      <p class="hint" id="admin-status">Mode admin terkunci. Masuk dengan password administrator untuk membuka menu Administrator.</p>
+      <div id="admin-masuk">
+        <label for="admin-password">Password administrator</label>
+        <input id="admin-password" type="password" autocomplete="off" placeholder="Password administrator">
+        <div class="actions">
+          <button type="button" class="ungu" id="btn-admin-masuk">Masuk Mode Admin</button>
+        </div>
+      </div>
+      <div id="admin-blokir" hidden>
+        <label for="admin-kode">Kode buka blokir dari Telegram</label>
+        <input id="admin-kode" inputmode="numeric" autocomplete="off" placeholder="6 digit kode">
+        <div class="actions">
+          <button type="button" class="danger" id="btn-admin-buka">Buka Blokir</button>
+        </div>
+      </div>
+      <div class="actions" id="admin-keluar-wrap" hidden>
+        <button type="button" class="danger" id="btn-admin-keluar">Keluar Mode Admin</button>
+      </div>
+    </div>
+
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 15. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
       <p class="hint">Memeriksa versi terbaru, membersihkan cache lama, lalu memuat ulang aplikasi. Pengaturan dan langganan notifikasi tidak terpengaruh.</p>
       <details class="riwayat">
         <summary>Riwayat versi</summary>
+        <p><strong>Versi 16</strong> — 23 Desember 2026, 17.17 WIB.<span class="deskripsi">Mode Administrator: masuk dengan password admin yang diperiksa server, salah tiga kali terkunci dan kode buka blokir dikirim ke Telegram, sesi berlaku 24 jam. Menu Administrator berisi daftar perangkat, tes per perangkat, dan hapus perangkat.</span></p>
         <p><strong>Versi 15</strong> — 23 Desember 2026, 17.01 WIB.<span class="deskripsi">Kumpulan perbaikan tampilan kartu Notifikasi push: tombol Aktifkan/Matikan menjadi satu, pil izin Disetujui/Ditolak, nama izin notifikasi perangkat, hasil Periksa kesehatan dengan penekanan tebal berwarna dan jam mono, serta toast error yang lebih tegas.</span></p>
         <p><strong>Versi 14</strong> — 23 Desember 2026, 14.19 WIB.<span class="deskripsi">Tombol Periksa kesehatan notifikasi tanpa mengirim push. Pemeriksaan perangkat otomatis pagi dan sore dari database dengan laporan Telegram. Tanda terima push dicatat per perangkat, termasuk kolom push terakhir di database dan API. Area aman atas iPhone diperbaiki. Tombol Aktifkan/Matikan notifikasi menjadi satu.</span></p>
         <p><strong>Versi 13</strong> — 22 Desember 2026, 19.13 WIB.<span class="deskripsi">Kepala daftar tugas
@@ -446,12 +469,19 @@
       </details>
     </div>
   </section>
+  <section id="panel-admin" class="panel" aria-label="Administrator">
+    <div class="bar"><h2>Administrator</h2>
+      <button type="button" class="muat" id="btn-admin-muat">Muat ulang</button>
+    </div>
+    <div id="daftar-admin"></div>
+  </section>
 </main>
 
 <nav class="tabs" aria-label="Tab utama">
   <button type="button" data-tab="tugas">📋 Tugas</button>
   <button type="button" data-tab="error">⚠️ Error</button>
   <button type="button" data-tab="pengaturan">⚙️ Pengaturan</button>
+  <button type="button" data-tab="admin" id="tab-admin" hidden>🛡️ Administrator</button>
 </nav>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -555,7 +585,7 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fun
 terapkanTema(document.documentElement.getAttribute('data-theme-pilihan') || 'sistem');
 
 /* ---------- Tab & hash ---------- */
-var TABS = ['tugas', 'error', 'pengaturan'];
+var TABS = ['tugas', 'error', 'pengaturan', 'admin'];
 function tampilTab(nama) {
   if (TABS.indexOf(nama) < 0) nama = 'tugas';
   TABS.forEach(function (t) {
@@ -1470,6 +1500,127 @@ if ('serviceWorker' in navigator) {
 }
 perbaruiStatusNotifikasi();
 muatData();
+
+/* ---------- Mode Administrator ---------- */
+function tokenAdmin() {
+  try {
+    var t = JSON.parse(localStorage.getItem('notif_admin') || 'null');
+    if (t && t.token && Date.now() < t.kedaluwarsa) return t;
+  } catch (e) {}
+  return null;
+}
+function terapkanModeAdmin() {
+  var sesi = tokenAdmin();
+  $('tab-admin').hidden = !sesi;
+  $('admin-masuk').hidden = !!sesi;
+  $('admin-keluar-wrap').hidden = !sesi;
+  if (sesi) {
+    $('admin-blokir').hidden = true;
+    $('admin-status').textContent = 'Mode admin aktif sampai ' +
+      new Date(sesi.kedaluwarsa).toLocaleString('id-ID') + '.';
+    muatAdmin();
+  } else if ($('panel-admin').classList.contains('active')) {
+    tampilTab('pengaturan');
+  }
+}
+function apiAdmin(aksi, tambahan) {
+  var body = { aksi: aksi };
+  Object.keys(tambahan || {}).forEach(function (k) { body[k] = tambahan[k]; });
+  return workerPost('/api', body);
+}
+function muatAdmin() {
+  var sesi = tokenAdmin();
+  if (!sesi) return;
+  tampilLoading('Memuat data administrator…');
+  apiAdmin('admin_data', { token: sesi.token }).then(function (hasil) {
+    var wadah = $('daftar-admin');
+    wadah.innerHTML = '<div class="card"><h3>Perangkat (' +
+      hasil.perangkat.length + ')</h3>' +
+      hasil.perangkat.map(function (d) {
+        return '<div class="row" style="justify-content:space-between;align-items:center">' +
+          '<div><strong>' + esc(d.nama) + '</strong> ' +
+          (d.status === 'aktif'
+            ? '<span class="pil-izin setuju">Aktif</span>'
+            : '<span class="pil-izin tolak">Nonaktif</span>') +
+          '<br><span class="hint">Terakhir terlihat: <span class="mono">' +
+          esc(formatWaktu(d.terakhir_terlihat)) + '</span> · Push terakhir: ' +
+          '<span class="mono">' + esc(formatWaktu(d.push_terakhir)) + '</span></span></div>' +
+          '<div class="actions">' +
+          '<button type="button" class="info" data-tes-admin="' + esc(d.nama) + '">Tes</button>' +
+          '<button type="button" class="danger" data-hapus-admin="' + esc(d.nama) + '">Hapus</button>' +
+          '</div></div>';
+      }).join('') + '</div>';
+    wadah.querySelectorAll('[data-tes-admin]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        tampilLoading('Mengirim tes ke ' + b.getAttribute('data-tes-admin') + '…');
+        apiAdmin('admin_tes_perangkat', { token: sesi.token, nama: b.getAttribute('data-tes-admin') })
+          .then(function () { toast('Tes terkirim ke ' + b.getAttribute('data-tes-admin') + '.'); })
+          .catch(function (err) { toast('Tes gagal: ' + err.message, true); })
+          .then(sembunyiLoading);
+      });
+    });
+    wadah.querySelectorAll('[data-hapus-admin]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var nama = b.getAttribute('data-hapus-admin');
+        if (!confirm('Hapus perangkat "' + nama + '" dari database?')) return;
+        tampilLoading('Menghapus perangkat ' + nama + '…');
+        apiAdmin('admin_hapus_perangkat', { token: sesi.token, nama: nama })
+          .then(function () { toast('Perangkat ' + nama + ' dihapus.'); return muatAdmin(); })
+          .catch(function (err) { toast('Gagal menghapus: ' + err.message, true); })
+          .then(sembunyiLoading);
+      });
+    });
+  }).catch(function (err) {
+    toast('Data administrator gagal dimuat: ' + err.message, true);
+  }).then(sembunyiLoading);
+}
+$('btn-admin-masuk').addEventListener('click', function () {
+  var btn = this;
+  btn.disabled = true; btn.textContent = 'Memeriksa…';
+  tampilLoading('Memeriksa password administrator…');
+  apiAdmin('admin_masuk', { password: $('admin-password').value })
+    .then(function (hasil) {
+      localStorage.setItem('notif_admin', JSON.stringify({
+        token: hasil.token, kedaluwarsa: hasil.kedaluwarsa
+      }));
+      $('admin-password').value = '';
+      toast('Selamat datang di Mode Administrator. 🛡️');
+      terapkanModeAdmin();
+      tampilTab('admin');
+    })
+    .catch(function (err) {
+      toast('Gagal masuk mode admin: ' + err.message, true);
+      if (/terkunci|terlalu banyak/i.test(err.message)) {
+        $('admin-masuk').hidden = true;
+        $('admin-blokir').hidden = false;
+        $('admin-status').textContent = 'Mode admin terkunci. Masukkan kode buka blokir yang dikirim ke Telegram.';
+      }
+    })
+    .then(function () {
+      sembunyiLoading();
+      btn.disabled = false; btn.textContent = 'Masuk Mode Admin';
+    });
+});
+$('btn-admin-buka').addEventListener('click', function () {
+  tampilLoading('Memeriksa kode buka blokir…');
+  apiAdmin('admin_buka_blokir', { kode: $('admin-kode').value })
+    .then(function () {
+      toast('Blokir dibuka. Silakan masuk lagi dengan password administrator.');
+      $('admin-blokir').hidden = true;
+      $('admin-masuk').hidden = false;
+      $('admin-status').textContent = 'Mode admin terkunci. Masuk dengan password administrator untuk membuka menu Administrator.';
+    })
+    .catch(function (err) { toast('Gagal membuka blokir: ' + err.message, true); })
+    .then(sembunyiLoading);
+});
+$('btn-admin-keluar').addEventListener('click', function () {
+  localStorage.removeItem('notif_admin');
+  toast('Keluar dari Mode Administrator.');
+  terapkanModeAdmin();
+  tampilTab('pengaturan');
+});
+$('btn-admin-muat').addEventListener('click', muatAdmin);
+terapkanModeAdmin();
 </script>
 </body>
 </html>

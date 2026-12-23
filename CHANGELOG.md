@@ -3,6 +3,15 @@
 Semua perubahan penting pada Aplikasi Notifikasi PWA dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## [Versi 16] — 23 Desember 2026, 17.17 WIB
+
+### Ditambah
+
+- Mode Administrator dengan password dari env yang diperiksa di
+  server, kunci setelah tiga kali salah, kode buka blokir lewat
+  Telegram, sesi 24 jam, dan menu Administrator berisi daftar
+  perangkat, tes per perangkat, serta hapus perangkat.
+
 ## [Versi 15] — 23 Desember 2026, 17.01 WIB
 
 ### Diubah
