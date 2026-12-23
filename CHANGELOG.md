@@ -3,6 +3,17 @@
 Semua perubahan penting pada Aplikasi Notifikasi PWA dicatat di file ini.
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## [Versi 15] — 23 Desember 2026, 17.01 WIB
+
+### Diubah
+
+- Kumpulan perbaikan tampilan kartu Notifikasi push: satu tombol
+  Aktifkan/Matikan, pil izin Disetujui/Ditolak/Belum diminta, nama
+  "Izin notifikasi perangkat", hasil Periksa kesehatan dengan
+  penekanan tebal berwarna (TELAH TERSEDIA, TELAH MENCATAT,
+  TIDAK ADA, TIDAK MENCATAT), jam terakhir terlihat font mono,
+  dan toast error tebal berawalan tanda seru.
+
 ## [Versi 14] — 23 Desember 2026, 14.19 WIB
 
 ### Ditambah

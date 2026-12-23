@@ -165,7 +165,8 @@
     border-radius:14px;padding:13px 16px;line-height:1.5;box-shadow:0 10px 30px rgba(0,0,0,.25);
   }
   #toast.show{display:block}
-  #toast.error{border-color:var(--red);color:var(--red)}
+  #toast.error{border-color:var(--red);color:var(--red);font-weight:700}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   /* Popup loading: tampil saat data dimuat/dimuat ulang */
   #loading{
     position:fixed;inset:0;z-index:40;display:none;
@@ -396,13 +397,14 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 14. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 15. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
       <p class="hint">Memeriksa versi terbaru, membersihkan cache lama, lalu memuat ulang aplikasi. Pengaturan dan langganan notifikasi tidak terpengaruh.</p>
       <details class="riwayat">
         <summary>Riwayat versi</summary>
+        <p><strong>Versi 15</strong> — 23 Desember 2026, 17.01 WIB.<span class="deskripsi">Kumpulan perbaikan tampilan kartu Notifikasi push: tombol Aktifkan/Matikan menjadi satu, pil izin Disetujui/Ditolak, nama izin notifikasi perangkat, hasil Periksa kesehatan dengan penekanan tebal berwarna dan jam mono, serta toast error yang lebih tegas.</span></p>
         <p><strong>Versi 14</strong> — 23 Desember 2026, 14.19 WIB.<span class="deskripsi">Tombol Periksa kesehatan notifikasi tanpa mengirim push. Pemeriksaan perangkat otomatis pagi dan sore dari database dengan laporan Telegram. Tanda terima push dicatat per perangkat, termasuk kolom push terakhir di database dan API. Area aman atas iPhone diperbaiki. Tombol Aktifkan/Matikan notifikasi menjadi satu.</span></p>
         <p><strong>Versi 13</strong> — 22 Desember 2026, 19.13 WIB.<span class="deskripsi">Kepala daftar tugas
         dan error menempel di atas saat digulir, info data terakhir diambil
@@ -518,7 +520,7 @@ function namaPerangkat() { return (localStorage.getItem('notif_device_name') || 
 
 function toast(pesan, isError) {
   var el = $('toast');
-  el.textContent = pesan;
+  el.textContent = isError ? '❗ ' + pesan : pesan;
   el.className = 'show' + (isError ? ' error' : '');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { el.className = ''; }, isError ? 9000 : 6000);
@@ -1396,9 +1398,9 @@ $('btn-cek-sehat').addEventListener('click', function () {
     (izin === 'granted' ? 'Disetujui' : izin === 'denied' ? 'Ditolak' : 'Belum diminta') +
     '</span>');
   langgananSaatIni().then(function (sub) {
-    tambah(!!sub, sub
-      ? 'Langganan push perangkat ini masih ada.'
-      : 'Langganan push perangkat ini TIDAK ada. Tekan Aktifkan notifikasi.');
+    baris.push(sub
+      ? '✅ Langganan push perangkat ini <span class="izin-setuju">TELAH TERSEDIA</span>.'
+      : '⚠️ Langganan push perangkat ini <span class="izin-tolak">TIDAK ADA</span>. Tekan Aktifkan notifikasi.');
     return workerPost('/devices', {});
   }).then(function (hasil) {
     var daftar = (hasil && hasil.devices) || [];
@@ -1406,25 +1408,25 @@ $('btn-cek-sehat').addEventListener('click', function () {
     var adaSaya = daftar.some(function (d) {
       return String(d.label || '').toLowerCase() === String(namaSaya).toLowerCase();
     });
-    tambah(adaSaya, adaSaya
-      ? 'Worker masih mencatat perangkat "' + namaSaya + '" (' +
-        daftar.length + ' perangkat terdaftar).'
-      : 'Worker TIDAK mencatat perangkat "' + namaSaya +
-        '". Buka ulang aplikasi atau aktifkan ulang notifikasi.');
+    baris.push(adaSaya
+      ? '✅ Worker <span class="izin-setuju">TELAH MENCATAT</span> perangkat "' +
+        esc(namaSaya) + '" (' + daftar.length + ' perangkat terdaftar).'
+      : '⚠️ Worker <span class="izin-tolak">TIDAK MENCATAT</span> perangkat "' +
+        esc(namaSaya) + '". Buka ulang aplikasi atau aktifkan ulang notifikasi.');
     var catatan = (data.perangkat || []).filter(function (d) {
       return String(d.nama || '').toLowerCase() === String(namaSaya).toLowerCase();
     })[0];
     if (catatan && catatan.terakhir_terlihat) {
-      tambah(true, 'Terakhir terlihat aktif: ' +
-        formatWaktu(catatan.terakhir_terlihat) + '.');
+      baris.push('✅ Terakhir terlihat aktif: <span class="mono">' +
+        esc(formatWaktu(catatan.terakhir_terlihat)) + '</span>.');
     }
     wadah.innerHTML = '<p class="hint" style="white-space:pre-line">' +
-      baris.map(function (b, i) { return i === 0 ? b : esc(b); }).join('\n') + '</p>';
+      baris.join('\n') + '</p>';
     toast('Pemeriksaan selesai, tanpa mengirim notifikasi.');
   }).catch(function (err) {
-    tambah(false, 'Worker tidak bisa dihubungi: ' + err.message);
+    baris.push('⚠️ Worker tidak bisa dihubungi: ' + esc(err.message));
     wadah.innerHTML = '<p class="hint" style="white-space:pre-line">' +
-      baris.map(function (b, i) { return i === 0 ? b : esc(b); }).join('\n') + '</p>';
+      baris.join('\n') + '</p>';
     toast('Pemeriksaan menemukan masalah.', true);
   }).then(function () {
     sembunyiLoading();
