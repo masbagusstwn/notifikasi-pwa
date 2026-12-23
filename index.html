@@ -423,9 +423,9 @@
       <div class="hint" id="admin-petunjuk" style="opacity:.55;font-size:.82em;margin-top:10px">
         <strong>Petunjuk kecil:</strong> akhiran pada password untuk pengujian sesi:
         <ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:6px">
-          <li><button type="button" class="mono" data-salin="#tes1menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit;font-weight:700 !important">#tes1menit</button> — sesi satu menit</li>
-          <li><button type="button" class="mono" data-salin="#tes9menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit;font-weight:700 !important">#tes9menit</button> — sesi sembilan menit</li>
-          <li><button type="button" class="mono" data-salin="#tes90menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit;font-weight:700 !important">#tes90menit</button> — sesi sembilan puluh menit</li>
+          <li><button type="button" class="mono" data-salin="#tes1menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit;font-weight:700 !important">#tes1menit</button> — sesi satu menit <span data-disalin="#tes1menit" style="color:#22c55e;font-weight:700"></span></li>
+          <li><button type="button" class="mono" data-salin="#tes9menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit;font-weight:700 !important">#tes9menit</button> — sesi sembilan menit <span data-disalin="#tes9menit" style="color:#22c55e;font-weight:700"></span></li>
+          <li><button type="button" class="mono" data-salin="#tes90menit" title="Klik untuk menyalin" style="cursor:pointer;background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.45);border-radius:999px;padding:1px 9px;font-size:.92em;color:inherit;font-weight:700 !important">#tes90menit</button> — sesi sembilan puluh menit <span data-disalin="#tes90menit" style="color:#22c55e;font-weight:700"></span></li>
         </ul>
       </div>
       <div class="actions" id="admin-keluar-wrap" hidden>
@@ -435,7 +435,7 @@
 
     <div class="card">
       <h3>Tentang</h3>
-      <p>Notification App, Versi 16 · 24 Des 00.21 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
+      <p>Notification App, Versi 16 · 24 Des 00.25 WIB. Tugas terjadwal dan laporan error dalam satu tempat, datanya tersimpan di spreadsheet dan notifikasinya dikirim lewat Worker.</p>
       <div class="row">
         <button type="button" class="info" id="btn-perbarui">Perbarui aplikasi</button>
       </div>
@@ -1638,14 +1638,10 @@ document.querySelectorAll('[data-salin]').forEach(function (b) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(teks).then(function () {
         if (b.dataset.salinTimer) clearTimeout(Number(b.dataset.salinTimer));
-        var asli = teks;
-        b.textContent = '✓ Disalin';
-        b.style.color = '#22c55e';
-        b.style.borderColor = '#22c55e';
+        var tanda = document.querySelector('[data-disalin="' + teks + '"]');
+        if (tanda) tanda.textContent = '✓ Disalin';
         b.dataset.salinTimer = setTimeout(function () {
-          b.textContent = asli;
-          b.style.color = '';
-          b.style.borderColor = 'rgba(148,163,184,.45)';
+          if (tanda) tanda.textContent = '';
         }, 1500);
       }).catch(function () { toast('Gagal menyalin.', true); });
     }
